@@ -301,10 +301,10 @@ void Engine::attachments(Object tree, std::set<QPDFObjGen>& seen, std::set<std::
             auto spec = entries.getArrayItem(i + 1);
             require(spec.isDictionary(), "Invalid attachment Filespec.");
             files.emplace(filename, spec);
-            bool named = filename == "mainz.json";
-            bool referenced = spec.getKey("/F").isString() && spec.getKey("/F").getUTF8Value() == "mainz.json";
+            bool named = filename == "toji.json";
+            bool referenced = spec.getKey("/F").isString() && spec.getKey("/F").getUTF8Value() == "toji.json";
             referenced
-                = referenced || (spec.getKey("/UF").isString() && spec.getKey("/UF").getUTF8Value() == "mainz.json");
+                = referenced || (spec.getKey("/UF").isString() && spec.getKey("/UF").getUTF8Value() == "toji.json");
             require(named == referenced, "Inconsistent Toji attachment declaration.");
             if (named)
                 found.push_back(spec);
@@ -445,7 +445,7 @@ std::vector<Object> Engine::load_document(const std::string& input, bool validat
 void Engine::load_manifest(Object spec, bool validated)
 {
     require(spec.getKey("/F").isString() && spec.getKey("/UF").isString()
-            && spec.getKey("/F").getUTF8Value() == "mainz.json" && spec.getKey("/UF").getUTF8Value() == "mainz.json",
+            && spec.getKey("/F").getUTF8Value() == "toji.json" && spec.getKey("/UF").getUTF8Value() == "toji.json",
         "Wrong manifest Filespec names.");
     auto ef = spec.getKey("/EF");
     require(ef.isDictionary(), "Missing manifest EF dictionary.");
@@ -896,7 +896,7 @@ std::optional<std::string> Engine::extract(JSON request)
     if (!empty_object(next.getDictItem("regions")) || annotated(next.getDictItem("pages")))
         return save(next);
     QPDFEmbeddedFileDocumentHelper files(document);
-    if (auto embedded = files.getEmbeddedFile("mainz.json")) {
+    if (auto embedded = files.getEmbeddedFile("toji.json")) {
         auto spec = embedded->getObjectHandle();
         auto associated = root.getKey("/AF");
         if (associated.isArray()) {
@@ -909,7 +909,7 @@ std::optional<std::string> Engine::extract(JSON request)
             else
                 root.replaceKey("/AF", Object::newArray(kept));
         }
-        files.removeEmbeddedFile("mainz.json");
+        files.removeEmbeddedFile("toji.json");
     }
     return save(std::nullopt);
 }

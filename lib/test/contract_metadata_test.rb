@@ -373,7 +373,7 @@ module Toji
         true,
         command(@cli, "style", tagged, "--overrides", file("neg-zero.json"), "--output", styled_zero).status.success?
       )
-      attachment = command("qpdf", "--show-attachment=mainz.json", styled_zero).stdout
+      attachment = command("qpdf", "--show-attachment=toji.json", styled_zero).stdout
       refute_includes(attachment, "-0")
       described_zero = command(@cli, "describe", styled_zero).stdout
       refute_includes(described_zero, "-0")

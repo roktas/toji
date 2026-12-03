@@ -14,7 +14,7 @@ module Toji
       assert_equal("Ink & <Paper> Çalışma\rPart 2", saved.trailer[:Info][:Title])
       xml = saved.catalog[:Metadata].stream.force_encoding(Encoding::UTF_8)
       assert_includes(xml, "Ink &amp; &lt;Paper&gt; Çalışma&#13;Part 2")
-      assert_includes(xml, "<mainz:coverPage>2</mainz:coverPage>")
+      assert_includes(xml, "<toji:coverPage>2</toji:coverPage>")
       assert_equal(10, describe(result)["pageCount"])
       [0, 11, 1.5].each do |page|
         request["metadata"]["coverPage"] = page
@@ -51,7 +51,7 @@ module Toji
       command("qpdf", "--check", cover)
       assert_equal(page_snapshot(@source, 1), page_snapshot(cover, 0))
       assert_equal("missing-contract", failure_code(cover))
-      refute_includes(command("qpdf", "--list-attachments", cover).stdout, "mainz.json")
+      refute_includes(command("qpdf", "--list-attachments", cover).stdout, "toji.json")
       assert_equal("Unrelated attachment.\n", command("qpdf", "--show-attachment=notes.txt", cover).stdout)
       assert_equal({"version" => 1, "pageCount" => 1, "pages" => [{}], "parameters" => {}}, describe(cover))
       assert_equal(cover.binread, extract(cover, "ordinary-all.pdf", [0]).binread)
@@ -62,7 +62,7 @@ module Toji
       end
 
       ordinary = file("ordinary.pdf")
-      command("qpdf", @source, "--remove-attachment=mainz.json", "--", ordinary)
+      command("qpdf", @source, "--remove-attachment=toji.json", "--", ordinary)
       assert_equal(2, describe(ordinary)["pageCount"])
       reverse = extract(ordinary, "ordinary-reverse.pdf", [1, 0])
       assert_equal(page_snapshot(ordinary, 1), page_snapshot(reverse, 0))
@@ -261,7 +261,7 @@ module Toji
         "indexed.pdf"
       )
       assert_equal([1, 0, 1, 1, 0, 1], JSON.parse(result.stdout)["pages"].map { |page| page["page"] })
-      wire = JSON.parse(command("qpdf", "--show-attachment=mainz.json", output).stdout)
+      wire = JSON.parse(command("qpdf", "--show-attachment=toji.json", output).stdout)
       assert_equal(%w[p0:guides p1:rows p2:guides p3:guides p4:rows p5:guides], wire["targets"]["s0:pattern"])
       assert_equal(%w[p1:filled p4:filled], wire["targets"]["s0:filled"])
       description = describe(output)
@@ -643,7 +643,7 @@ module Toji
         }
       )
       ordinary = file("ordinary.pdf")
-      command("qpdf", @source, "--remove-attachment=mainz.json", "--", ordinary)
+      command("qpdf", @source, "--remove-attachment=toji.json", "--", ordinary)
       write("inputs.json", {"one" => navigation.to_s, "two" => ordinary.to_s})
       request = {
         "version" => 1,

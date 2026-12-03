@@ -4,11 +4,12 @@
 require "fileutils"
 require "json"
 require "open3"
+require "sumi"
 
 kata = File.expand_path(ARGV.fetch(0))
 cli = File.expand_path(ARGV.fetch(1))
 $LOAD_PATH.unshift(File.join(kata, "lib"))
-require "megic"
+require "kata"
 
 directory = File.expand_path("../../../.local/var/demo/culpa", __dir__)
 FileUtils.mkdir_p(directory)
@@ -26,8 +27,11 @@ def command(*arguments)
 end
 
 command(cli, "compose", File.join(__dir__, "culpa.json"), "--inputs", bindings, "--output", path)
-Sevgi::Sundries::Export.metadata!(path, description: "Full and partial crosshatch practice sheets for consistent stroke direction, controlled intersections, and repeated pen movements")
-Megic::Pdf.normalize(path, shell: Sevgi::F)
+Sumi::Sundries::Export.metadata!(
+  path,
+  description: "Full and partial crosshatch practice sheets for consistent stroke direction, controlled intersections, and repeated pen movements"
+)
+Kata::Pdf.normalize(path, shell: Sumi::F)
 command("qpdf", "--check", path)
 command(cli, "verify", path)
 description = JSON.parse(command(cli, "describe", path))

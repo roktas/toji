@@ -328,7 +328,7 @@ namespace {
                     require(!active.contains(child.getObjGen()), "Cyclic Form invocation.", "imprinter-error");
                     auto isolated = child.copyStream();
                     replaced_forms.insert(name(op, 0));
-                    auto resource = "/MainzForm" + std::to_string(edits.size());
+                    auto resource = "/TojiForm" + std::to_string(edits.size());
                     require(!objects.hasKey(resource), "Generated Form resource conflicts.", "imprinter-error");
                     objects.replaceKey(resource, isolated);
                     auto child_path = JSON::makeArray();
@@ -433,7 +433,7 @@ namespace {
                 const std::string fa = hidden ? "0" : paint.fill_alpha;
                 auto pair = std::make_pair(ca, fa);
                 auto alpha = alphas.find(pair);
-                auto alpha_name = alpha != alphas.end() ? alpha->second : "/MainzAlpha" + std::to_string(alphas.size());
+                auto alpha_name = alpha != alphas.end() ? alpha->second : "/TojiAlpha" + std::to_string(alphas.size());
                 if (alpha == alphas.end()) {
                     require(!states.hasKey(alpha_name), "Alpha resource conflicts.", "imprinter-error");
                     auto value = Object::newDictionary();

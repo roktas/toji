@@ -267,15 +267,18 @@ export function fixture({
   const objects = [
     `<< /Type /Catalog /Pages 2 0 R ${
       contract
-        ? `/Names << /EmbeddedFiles << /Names [(mainz.json) 4 0 R${previews
-            .map((_, index) => ` (preview${index || ""}.png) ${6 + count * 2 + index * 2} 0 R`)
-            .toSorted()
-            .join("")}] >> >>`
+        ? `/Names << /EmbeddedFiles << /Names [${[
+            ["toji.json", "4 0 R"],
+            ...previews.map((_, index) => [`preview${index || ""}.png`, `${6 + count * 2 + index * 2} 0 R`]),
+          ]
+            .toSorted(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
+            .map(([name, ref]) => `(${name}) ${ref}`)
+            .join(" ")}] >> >>`
         : ""
     } >>`,
     `<< /Type /Pages /Kids [${Array.from({ length: count }, (_, index) => `${5 + index * 2} 0 R`).join(" ")}] /Count ${count} /MediaBox [0 0 595.2756 841.8898] >>`,
     stream("/Type /EmbeddedFile /Subtype /application#2Fjson", JSON.stringify(manifest)),
-    "<< /Type /Filespec /F (mainz.json) /UF (mainz.json) /EF << /F 3 0 R /UF 3 0 R >> >>",
+    "<< /Type /Filespec /F (toji.json) /UF (toji.json) /EF << /F 3 0 R /UF 3 0 R >> >>",
   ]
   for (let index = 0; index < count; index++) {
     objects.push(

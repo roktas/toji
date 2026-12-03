@@ -470,7 +470,7 @@ module Toji
       declared = write("declaration.json", declaration({"guides" => "#Guides"}))
       output = pdf("imprint", "dense.pdf", source, "--declaration", declared)
       document = HexaPDF::Document.open(output)
-      attachment = document.catalog[:Names][:EmbeddedFiles].each_entry.to_h.fetch("mainz.json")[:EF][:F]
+      attachment = document.catalog[:Names][:EmbeddedFiles].each_entry.to_h.fetch("toji.json")[:EF][:F]
 
       assert_operator(attachment.stream.bytesize, :>, 1024 * 1024)
       assert_operator(attachment.stream.bytesize, :<=, 16 * 1024 * 1024)

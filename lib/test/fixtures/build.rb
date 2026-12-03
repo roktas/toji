@@ -21,7 +21,7 @@ end
 
 def revise(source, target)
   document = HexaPDF::Document.open(source)
-  attachment = document.catalog[:Names][:EmbeddedFiles].each_entry.to_h.fetch("mainz.json")[:EF][:F]
+  attachment = document.catalog[:Names][:EmbeddedFiles].each_entry.to_h.fetch("toji.json")[:EF][:F]
   manifest = JSON.parse(attachment.stream)
   yield document, manifest
   attachment.stream = JSON.generate(manifest)

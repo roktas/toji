@@ -150,7 +150,7 @@ module Toji
         tree.fetch("/Kids", []).each { |kid| visit.call(kid) }
       }
       visit.call(resolve(catalog["/Names"], objects)["/EmbeddedFiles"])
-      manifest = JSON.parse(attachments.fetch("mainz.json"))
+      manifest = JSON.parse(attachments.fetch("toji.json"))
       manifest["regions"].each_value do |region|
         next unless region.key?("recordSet")
 

@@ -469,7 +469,7 @@ module Toji
       }
       resources = "<< /XObject << /Row 6 0 R >> /Properties << /Rows <<>> /Guides <<>> /GuidePaint <<>> /Fills <<>> /FillPaint <<>> >> /ExtGState << /Hidden << /Type /ExtGState /CA 0 /ca 0 >> /Filled << /Type /ExtGState /CA 1 /ca 0.4 >> >> >>"
       objects = [
-        "<< /Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles << /Kids [10 0 R 11 0 R] >> >> >>",
+        "<< /Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles << /Kids [11 0 R 10 0 R] >> >> >>",
         "<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 /MediaBox [0 0 360 360] >>",
         "<< /Type /Page /Parent 2 0 R /UserUnit 2 /Contents 5 0 R /Resources #{resources} >>",
         "<< /Type /Page /Parent 2 0 R /Contents 12 0 R /Resources << /XObject << /Row 6 0 R >> >> >>",
@@ -483,8 +483,8 @@ module Toji
           "/Figure /Paint BDC q +.2000000000000000000 w 0.2 G 0 g /Alpha gs 10.12345678901234567890123456789 10 30 30 re S Q EMC"
         ),
         stream.call("/Type /EmbeddedFile /Subtype /application#2Fjson", JSON.generate(manifest)),
-        "<< /Type /Filespec /F (mainz.json) /UF (mainz.json) /EF << /F 8 0 R /UF 8 0 R >> >>",
-        "<< /Names [(mainz.json) 9 0 R] /Limits [(mainz.json) (mainz.json)] >>",
+        "<< /Type /Filespec /F (toji.json) /UF (toji.json) /EF << /F 8 0 R /UF 8 0 R >> >>",
+        "<< /Names [(toji.json) 9 0 R] /Limits [(toji.json) (toji.json)] >>",
         "<< /Names [(notes.txt) 13 0 R] /Limits [(notes.txt) (notes.txt)] >>",
         stream.call("", "q /Row Do Q"),
         "<< /Type /Filespec /F (notes.txt) /EF << /F 14 0 R >> >>",
@@ -711,7 +711,7 @@ module Toji
         extract(@source, "extracted-#{name}.pdf", pages)
       end
       ordinary = file("ordinary.pdf")
-      command("qpdf", @source, "--remove-attachment=mainz.json", "--", ordinary)
+      command("qpdf", @source, "--remove-attachment=toji.json", "--", ordinary)
       extract(ordinary, "ordinary-reverse.pdf", [1, 0])
       shared, = shared_fixture
       edited = operation(shared, "shared-edited.pdf", {"color" => "#123456"})

@@ -450,7 +450,7 @@ struct Engine::Composer {
             for (const auto& [name, spec] : original_files.getEmbeddedFiles()) {
                 (void)spec;
                 require(++budget.visits <= 65536, "Attachment traversal exceeds limit.", "limit-exceeded");
-                if (name != "mainz.json")
+                if (name != "toji.json")
                     reserved_names.insert(prefix + name);
             }
         }
@@ -461,7 +461,7 @@ struct Engine::Composer {
             QPDFEmbeddedFileDocumentHelper original_files(source.engine->document);
             for (const auto& [name, spec] : original_files.getEmbeddedFiles()) {
                 require(++budget.visits <= 65536, "Attachment traversal exceeds limit.", "limit-exceeded");
-                if (name == "mainz.json")
+                if (name == "toji.json")
                     continue;
                 auto key = attachment_prefixes.at(source.input) + name;
                 auto copied = output.copyForeignObject(spec->getObjectHandle());
@@ -588,10 +588,10 @@ struct Engine::Composer {
         auto xml = "<x:xmpmeta xmlns:x=\"adobe:ns:meta/\"><rdf:RDF "
                    "xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\"><rdf:Description "
                    "rdf:about=\"\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" "
-                   "xmlns:mainz=\"https://github.com/roktas/mainz/ns/1.0/\"><dc:title><rdf:Alt>"
+                   "xmlns:toji=\"https://github.com/roktas/toji/ns/1.0/\"><dc:title><rdf:Alt>"
                    "<rdf:li xml:lang=\"x-default\">"
-            + escaped + "</rdf:li></rdf:Alt></dc:title><mainz:coverPage>" + std::to_string(cover_page)
-            + "</mainz:coverPage></rdf:Description></rdf:RDF></x:xmpmeta>";
+            + escaped + "</rdf:li></rdf:Alt></dc:title><toji:coverPage>" + std::to_string(cover_page)
+            + "</toji:coverPage></rdf:Description></rdf:RDF></x:xmpmeta>";
         auto stream = output.newStream(xml);
         stream.getDict().replaceKey("/Type", Object::newName("/Metadata"));
         stream.getDict().replaceKey("/Subtype", Object::newName("/XML"));
@@ -710,9 +710,8 @@ struct Engine::Composer {
             auto stream = output.newStream(encode(next, manifest_limit, budget.remaining));
             stream.getDict().replaceKey("/Type", Object::newName("/EmbeddedFile"));
             stream.getDict().replaceKey("/Subtype", Object::newName("/application/json"));
-            auto spec
-                = QPDFFileSpecObjectHelper::createFileSpec(output, "mainz.json", QPDFEFStreamObjectHelper(stream));
-            QPDFEmbeddedFileDocumentHelper(output).replaceEmbeddedFile("mainz.json", spec);
+            auto spec = QPDFFileSpecObjectHelper::createFileSpec(output, "toji.json", QPDFEFStreamObjectHelper(stream));
+            QPDFEmbeddedFileDocumentHelper(output).replaceEmbeddedFile("toji.json", spec);
         }
         write_metadata(output);
         Buffer saved(pdf_limit, budget.remaining);

@@ -239,8 +239,8 @@ independent Input instances, even with the same Input and page.
 Optional `metadata` contains exactly `title` and `coverPage`. The title is nonblank UTF-8 text of at most 4096 bytes and
 must contain valid XML 1.0 characters. `coverPage` is a one-based physical Output page number after repetition and
 Padding expansion. It must identify an existing page. Composition writes the title as XMP `dc:title` with the
-`x-default` language and the matching PDF Info `Title`. It writes the cover as `mainz:coverPage` in the namespace
-`https://github.com/roktas/mainz/ns/1.0/`. Omitting `metadata` writes neither field in a new catalog. Input metadata is
+`x-default` language and the matching PDF Info `Title`. It writes the cover as `toji:coverPage` in the namespace
+`https://github.com/roktas/toji/ns/1.0/`. Omitting `metadata` writes neither field in a new catalog. Input metadata is
 never merged.
 
 When one Input instance contributes every physical page once in its original order, omitting `metadata` selects
@@ -438,7 +438,7 @@ reference physical page count. It is a comparison value, not an exact-count exec
 `pageNamesSha256` records the ordered authored page-name digest with the same hexadecimal encoding. Display titles, PDF
 labels, covers, tags, and XMP fields do not establish page identity.
 
-The page-name digest hashes a byte sequence beginning with `mainz-page-names-v1\n`. Each physical page appends `-;` when
+The page-name digest hashes a byte sequence beginning with `toji-page-names-v1\n`. Each physical page appends `-;` when
 its name is absent. Otherwise it appends the decimal UTF-8 byte length, `:`, the exact UTF-8 name, and `;`. The library
 does not trim, normalize, or case-fold names. Omit the digest when every name is absent. This encoding preserves order,
 missing positions, and string boundaries. The digest does not identify unnamed pages or distinguish occurrences with

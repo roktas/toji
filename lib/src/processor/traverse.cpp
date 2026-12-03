@@ -252,7 +252,7 @@ std::string Engine::inspect(Record& record, const Content& content, std::size_t 
         auto signature = replacement_alpha.unparseResolved();
         if (alpha_keys.empty() && next_alpha == 0) {
             for (const auto& [existing_key, existing] : states.ditems()) {
-                if (!existing_key.starts_with("/MainzAlpha") || !existing.isDictionary())
+                if (!existing_key.starts_with("/TojiAlpha") || !existing.isDictionary())
                     continue;
                 alpha_keys.try_emplace(existing.unparseResolved(), existing_key);
             }
@@ -260,9 +260,9 @@ std::string Engine::inspect(Record& record, const Content& content, std::size_t 
         if (auto found = alpha_keys.find(signature); found != alpha_keys.end())
             key = found->second;
         else {
-            while (states.hasKey("/MainzAlpha" + std::to_string(next_alpha)))
+            while (states.hasKey("/TojiAlpha" + std::to_string(next_alpha)))
                 ++next_alpha;
-            key = "/MainzAlpha" + std::to_string(next_alpha++);
+            key = "/TojiAlpha" + std::to_string(next_alpha++);
             states.replaceKey(key, replacement_alpha);
             alpha_keys.emplace(std::move(signature), key);
         }
@@ -635,9 +635,9 @@ struct Engine::FormTraversal {
                 && !dict.hasKey("/StructParent") && !dict.hasKey("/StructParents");
             const bool track_latent = !editing && engine.latent_pages.contains(page);
             auto install_form_replacement = [&](const Object& form_copy) {
-                while (xobjects.hasKey("/MainzForm" + std::to_string(next_form)))
+                while (xobjects.hasKey("/TojiForm" + std::to_string(next_form)))
                     ++next_form;
-                next_key = "/MainzForm" + std::to_string(next_form++);
+                next_key = "/TojiForm" + std::to_string(next_form++);
                 xobjects.replaceKey(next_key, form_copy);
                 replacements.push_back({op.begin, op.end, next_key + " Do"});
                 replaced_forms.insert(key);
@@ -794,10 +794,10 @@ struct Engine::FormTraversal {
         auto result = apply_stream_replacements(*content->bytes, replacements, engine.budget);
         if (!inherited_unvisited_form) {
             for (const auto& key : replaced_states)
-                if (key.starts_with("/MainzAlpha") && !used_states.contains(key))
+                if (key.starts_with("/TojiAlpha") && !used_states.contains(key))
                     resources.getKey("/ExtGState").removeKey(key);
             for (const auto& key : replaced_forms)
-                if (key.starts_with("/MainzForm") && !used_forms.contains(key))
+                if (key.starts_with("/TojiForm") && !used_forms.contains(key))
                     resources.getKey("/XObject").removeKey(key);
         }
         return result;

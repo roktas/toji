@@ -144,7 +144,7 @@ module Toji
         refute(
           summary.fetch("parameters").values.any? { |entry| entry["parameter"]["binding"]["property"] == "display" }
         )
-        retained = JSON.parse(command("qpdf", "--show-attachment=mainz.json", path).stdout)
+        retained = JSON.parse(command("qpdf", "--show-attachment=toji.json", path).stdout)
         assert_includes(retained.fetch("baselines").values.map { |baseline| baseline.fetch("display") }, "none")
       end
     end
@@ -190,7 +190,7 @@ module Toji
         objects = pdf["qpdf"][1]
         page = resolve(pdf["pages"][0]["object"], objects)
         states = resolve(resolve(page["/Resources"], objects)["/ExtGState"], objects)
-        states.keys.select { |key| key.start_with?("/MainzAlpha") }
+        states.keys.select { |key| key.start_with?("/TojiAlpha") }
       }
       assert_equal(1, alpha_keys.call(first).length)
       assert_equal(1, alpha_keys.call(second).length)

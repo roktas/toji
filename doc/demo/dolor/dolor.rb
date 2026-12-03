@@ -2,13 +2,16 @@
 # frozen_string_literal: true
 
 require "fileutils"
+require "hexapdf"
 require "json"
 require "open3"
+require "sumi"
+require "tempfile"
 
 kata = File.expand_path(ARGV.fetch(0))
 cli = File.expand_path(ARGV.fetch(1))
 $LOAD_PATH.unshift(File.join(kata, "lib"))
-require "megic"
+require "kata"
 require File.join(kata, "test/support/profiles")
 
 output = File.expand_path(ARGV.fetch(2, File.expand_path("../../../.local/var/demo/dolor/dolor.pdf", __dir__)))
@@ -23,7 +26,7 @@ end
 
 def sample_declaration(declaration, watermark)
   data = JSON.parse(JSON.generate(declaration))
-  fixed = %w[guides-marks guides-frame]
+  fixed = %w[guides-marks guides-marks-milestone guides-frame]
   data.fetch("targets").reject! { |id, _| fixed.include?(id) }
   data.fetch("parameters").reject! { |_, parameter| parameter.fetch("binding").fetch("targets").intersect?(fixed) }
   parameters = data.fetch("parameters")
@@ -80,10 +83,10 @@ end
 
 def semantic_declaration(data)
   data.fetch("parameters").each do |id, parameter|
-    parameter.merge!("family" => "megic", "key" => id)
+    parameter.merge!("family" => "kata", "key" => id)
   end
 
-  data.fetch("profileSets", []).each { it["family"] = "megic" }
+  data.fetch("profileSets", []).each { it["family"] = "kata" }
   data
 end
 
@@ -111,13 +114,13 @@ native = []
 inkjet = []
 outlines = []
 metadata = nil
-Megic::Task.with_source(kata, shared: true) do
-  catalog = Megic::Catalog.load(root: kata)
+Kata::Task.with_source(kata, shared: true) do
+  catalog = Kata::Catalog.load(root: kata)
   book = catalog.fetch("ital-book-79a4-wxga")
   metadata = catalog
     .rdf(book)
     .merge(title: "Italic Strokes", description: "A four-page sample of Italic stroke practice worksheets.")
-  cover_svg = Megic::Make.new(catalog:).cover(book)
+  cover_svg = Kata::Make.new(catalog:).cover(book)
   cover_declaration = JSON.parse(JSON.generate(watermark_declaration))
   cover_declaration["page"] = {"name" => "COVER"}
   cover_declaration.fetch("targets")["cover"] = {"selectors" => %w[#RibbonFill #Picture]}
@@ -136,7 +139,7 @@ Megic::Task.with_source(kata, shared: true) do
     svg = cover_svg.sub("</svg>", "#{stamp}</svg>")
     svg = svg.gsub("##{book.fetch(:color)}", "#21478e") if name == "cover-blue-native"
     target = File.join(directory, "#{name}.pdf")
-    Sevgi::Sundries::Export.call(svg, target, declaration:, fallback: false)
+    Sumi::Sundries::Export.call(svg, target, declaration:, fallback: false)
     target
   end
 
@@ -145,18 +148,18 @@ Megic::Task.with_source(kata, shared: true) do
     drawing = catalog.render(product)
     svg = sample_svg(drawing.svg, watermark)
     page = File.join(directory, "#{code}.pdf")
-    Sevgi::Sundries::Export.call(
+    Sumi::Sundries::Export.call(
       svg,
       page,
       declaration: sample_declaration(drawing.declaration, watermark_declaration),
       fallback: false
     )
-    Megic::Pdf.normalize(page, shell: Sevgi::F)
+    Kata::Pdf.normalize(page, shell: Sumi::F)
     original = File.join(directory, "#{code}-native.pdf")
-    Sevgi::Sundries::Export.call(svg, original)
+    Sumi::Sundries::Export.call(svg, original)
     native << original
     original = File.join(directory, "#{code}-outline-native.pdf")
-    Sevgi::Sundries::Export.call(sample_svg(drawing.svg, outline), original)
+    Sumi::Sundries::Export.call(sample_svg(drawing.svg, outline), original)
     outlines << original
     css = reference_css("inkjet", product.fetch(:family)).gsub("#C0C0C0", "#6B7F99")
     # Fixed marks and frame retain their authored Outlined paint in both profiles.
@@ -166,26 +169,26 @@ Megic::Task.with_source(kata, shared: true) do
     inkjet_svg = drawing.svg.sub("</svg>", "<style>#{css}\n#{fixed_styles.join("\n")}</style></svg>")
     inkjet_svg = sample_svg(inkjet_svg, watermark)
     original = File.join(directory, "#{code}-inkjet-native.pdf")
-    Sevgi::Sundries::Export.call(inkjet_svg, original)
+    Sumi::Sundries::Export.call(inkjet_svg, original)
     inkjet << original
     page
   end
 
-  Megic::Pdf.unite([cover, *pages], path, export: Sevgi::Sundries::Export)
-  Megic::Pdf.unite([native_cover, *native], reference, export: Sevgi::Sundries::Export)
-  Megic::Pdf.unite([native_cover, *inkjet], inkjet_reference, export: Sevgi::Sundries::Export)
-  Megic::Pdf.unite([outline_cover, *outlines], outline_reference, export: Sevgi::Sundries::Export)
-  Megic::Pdf.unite([blue_cover, *native], cover_reference, export: Sevgi::Sundries::Export)
+  Kata::Pdf.unite([cover, *pages], path, export: Sumi::Sundries::Export)
+  Kata::Pdf.unite([native_cover, *native], reference, export: Sumi::Sundries::Export)
+  Kata::Pdf.unite([native_cover, *inkjet], inkjet_reference, export: Sumi::Sundries::Export)
+  Kata::Pdf.unite([outline_cover, *outlines], outline_reference, export: Sumi::Sundries::Export)
+  Kata::Pdf.unite([blue_cover, *native], cover_reference, export: Sumi::Sundries::Export)
 end
 
 [path, reference, inkjet_reference, outline_reference, cover_reference].each { |pdf|
-  Megic::Pdf.normalize(pdf, shell: Sevgi::F)
+  Kata::Pdf.normalize(pdf, shell: Sumi::F)
 }
 
 Tempfile.create([".kata-pdf-", ".pdf"], directory) do |temporary|
   temporary.close
   HexaPDF::Document.open(path) do |document|
-    attachment = document.catalog[:Names][:EmbeddedFiles].each_entry.to_h.fetch("mainz.json")[:EF][:F]
+    attachment = document.catalog[:Names][:EmbeddedFiles].each_entry.to_h.fetch("toji.json")[:EF][:F]
     manifest = JSON.parse(attachment.stream)
     manifest.fetch("groups").sort_by! { %w[Cover Patterns Guides Margins Watermark].index(it.fetch("title")) }
     attachment.stream = JSON.generate(manifest)
@@ -195,8 +198,8 @@ Tempfile.create([".kata-pdf-", ".pdf"], directory) do |temporary|
   File.rename(temporary.path, path)
 end
 
-Sevgi::Sundries::Export.metadata!(path, **metadata)
-Megic::Pdf.normalize(path, shell: Sevgi::F)
+Sumi::Sundries::Export.metadata!(path, **metadata)
+Kata::Pdf.normalize(path, shell: Sumi::F)
 command("qpdf", "--check", path)
 command(cli, "verify", path)
 FileUtils.cp(path, output)

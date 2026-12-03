@@ -107,7 +107,7 @@ namespace {
         auto attachment = QPDFEFStreamObjectHelper::createEFStream(document, payload);
         attachment.setSubtype("application/json");
         QPDFEmbeddedFileDocumentHelper(document).replaceEmbeddedFile(
-            "mainz.json", QPDFFileSpecObjectHelper::createFileSpec(document, "mainz.json", attachment));
+            "toji.json", QPDFFileSpecObjectHelper::createFileSpec(document, "toji.json", attachment));
     }
     Document finish(QPDF& document)
     {
@@ -246,7 +246,7 @@ Document imprint(const std::string& svg, const std::string& bytes, const Imprint
         final.setAttemptRecovery(false);
         final.processMemoryFile("Toji preview production", prepared.pdf().data(), prepared.pdf().size());
         QPDFEmbeddedFileDocumentHelper files(final);
-        if (auto manifest = files.getEmbeddedFile("mainz.json")) {
+        if (auto manifest = files.getEmbeddedFile("toji.json")) {
             std::size_t remaining = manifest_limit;
             Buffer stream_bytes(manifest_limit, remaining);
             bool filtered = false;

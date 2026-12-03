@@ -60,7 +60,7 @@ keep Open PDF beside the Input/Output switch and put View PDF in the Input menu.
 opens its document menu. The switch shows page/sheet totals when they fit and only pages otherwise. The view action
 opens the original Input PDF without processing or changing Output. Available XMP fields appear as plain text in those
 details. Missing fields add no empty placeholders. Details include Author and Copyright when declared in XMP; PDF Info
-Author supplies the author when XMP has none. The declared XMP `mainz:coverPage` selects the cover when it is a valid
+Author supplies the author when XMP has none. The declared XMP `toji:coverPage` selects the cover when it is a valid
 physical page; otherwise the first page is used.
 
 The Input chooser switches Inputs. Each retains its view, inspected page, zoom, Pages layout, scroll position, and
@@ -936,7 +936,7 @@ filename. Blank-only Output uses `Blank pages`. An unchanged complete Input reta
 default to the first page. A selected cover follows its occurrence through reordering; removing it restores the
 first-page default. Use default resets all three file fields. Download remains a direct action. The editor rejects
 titles that cannot be written as XML text or exceed 4096 UTF-8 bytes. Composition writes the title to XMP `dc:title` and
-PDF Info `Title`, and the cover to XMP `mainz:coverPage`, using the library's namespace. Opening this PDF later uses
+PDF Info `Title`, and the cover to XMP `toji:coverPage`, using the library's namespace. Opening this PDF later uses
 those fields as Input metadata.
 
 Print captures the same Plan and uses the same preparation, validation, inspection, and cancellation as Download. It

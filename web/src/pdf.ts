@@ -420,7 +420,7 @@ export async function metadata(
   const title = [candidate, (info as { Title?: string }).Title, name, "Untitled"].find(
     (value): value is string => typeof value === "string" && !titleError(value),
   )!
-  const coverPage = Number(record?.get("mainz:coverpage"))
+  const coverPage = Number(record?.get("toji:coverpage"))
   return {
     title: title.trim(),
     coverPage: Number.isSafeInteger(coverPage) && coverPage >= 1 && coverPage <= pdf.numPages ? coverPage : 1,

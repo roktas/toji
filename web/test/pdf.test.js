@@ -57,7 +57,7 @@ test("Input metadata keeps bounded fields and uses valid title fallbacks", async
         ["dc:description", "Practice pages"],
         ["dc:creator", ["One", "Two"]],
         ["dc:rights", "© Example"],
-        ["mainz:coverpage", "3"],
+        ["toji:coverpage", "3"],
         ["x:" + "界".repeat(43), "Too many bytes in the key"],
         ["x:broken", "\ud800"],
       ])
@@ -65,7 +65,7 @@ test("Input metadata keeps bounded fields and uses valid title fallbacks", async
       const first = await metadata(pdf, "file.pdf")
       record.set("dc:title", "invalid\u0001title")
       const fallback = await metadata(pdf, "file.pdf")
-      record.set("mainz:coverpage", "5")
+      record.set("toji:coverpage", "5")
       pdf.getMetadata = async () => ({ metadata: record, info: { Title: "" } })
       const filename = await metadata(pdf, "file.pdf")
       record.delete("dc:creator")
@@ -95,7 +95,7 @@ test("Input metadata keeps bounded fields and uses valid title fallbacks", async
           "dc:description": "Practice pages",
           "dc:creator": "One, Two",
           "dc:rights": "© Example",
-          "mainz:coverpage": "3",
+          "toji:coverpage": "3",
         },
       },
       author: "Info author",

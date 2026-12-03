@@ -250,7 +250,7 @@ module Toji
         ],
         ["unsupported-context", replace_object(5, "/Shape Do", "q 2 0 0 1 0 0 cm /Shape Do Q")],
         ["invalid-contract", replace_object(5, "/Shape 7 0 R", "/Shape 6 0 R")],
-        ["invalid-contract", replace_object(8, "/F (mainz.json)", "/F (wrong.json)")],
+        ["invalid-contract", replace_object(8, "/F (toji.json)", "/F (wrong.json)")],
         ["unsupported-context", replace_object(0, "/Names", "/Perms << /DocMDP 9 0 R >> /Names")]
       ]
       cases.each_with_index do |(code, mutation), index|
@@ -382,7 +382,7 @@ module Toji
       )
       extracted = extract(edited, "shared-extracted.pdf", [0])
       assert_equal(before["baselines"], snapshot(extracted)[0]["baselines"])
-      wire = JSON.parse(command("qpdf", "--show-attachment=mainz.json", extracted).stdout)
+      wire = JSON.parse(command("qpdf", "--show-attachment=toji.json", extracted).stdout)
       assert_equal(wire["regions"].values.map { |region| region["recordSet"] }.uniq.sort, wire["recordSets"].keys.sort)
       write("inputs.json", {"input" => source.to_s})
       request = {
@@ -393,7 +393,7 @@ module Toji
         "parts" => [{"pages" => %w[a b].map { |id| {"source" => id, "page" => 0} }}]
       }
       composed, = compose(request, "shared-composed.pdf")
-      wire = JSON.parse(command("qpdf", "--show-attachment=mainz.json", composed).stdout)
+      wire = JSON.parse(command("qpdf", "--show-attachment=toji.json", composed).stdout)
       assert_equal(2 * before["baselines"].length, wire["baselines"].length)
       assert_equal(3, wire["recordSets"].length)
       command(@cli, "verify", operation(composed, "shared-composed-reset.pdf", reset: true))

@@ -290,7 +290,7 @@ namespace {
     {
         auto result = dictionary({{"sha256", JSON::makeString(sha256(document.pdf()))},
             {"pageCount", description.getDictItem("pageCount")}});
-        std::string names = "mainz-page-names-v1\n";
+        std::string names = "toji-page-names-v1\n";
         bool named = false;
         for (const auto& page : array(description.getDictItem("pages"))) {
             std::string encoded = "-;";

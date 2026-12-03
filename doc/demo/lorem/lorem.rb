@@ -59,12 +59,12 @@ module ReadingDemo
         targets: {},
         parameters: {}
       }
-      attachment = File.join(directory, "mainz.json")
+      attachment = File.join(directory, "toji.json")
       File.write(attachment, JSON.generate(manifest))
       arguments.push(
         "--add-attachment",
         attachment,
-        "--filename=mainz.json",
+        "--filename=toji.json",
         "--mimetype=application/json",
         "--creationdate=D:19700101000000Z",
         "--moddate=D:19700101000000Z",

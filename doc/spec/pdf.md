@@ -530,8 +530,8 @@ Requests contain neither a `changes` envelope nor a target-to-style map.
 
 ### Manifest transport
 
-Version 1 uses PDF 1.7 features. Exactly one `mainz.json` entry appears in the standard `EmbeddedFiles` name tree. Its
-Filespec `F` and `UF` name `mainz.json`. Both `EF` entries reference the same embedded stream, whose subtype is
+Version 1 uses PDF 1.7 features. Exactly one `toji.json` entry appears in the standard `EmbeddedFiles` name tree. Its
+Filespec `F` and `UF` name `toji.json`. Both `EF` entries reference the same embedded stream, whose subtype is
 `/application#2Fjson`. Other attachments are permitted. The processor resolves complete name trees, including child
 nodes, and rejects duplicate or inconsistent manifest declarations.
 
@@ -550,7 +550,7 @@ preserves foreign logical structure outside paint records. Later private extensi
 
 A page's `preview` names exactly one entry in the same `EmbeddedFiles` name tree. Its Filespec `F` and `UF` match that
 name. Both `EF` entries reference one embedded stream with subtype `/image#2Fpng`. The reference cannot resolve to
-`mainz.json`, an external file, or a network resource. Several pages can reference the same image. The producer stores
+`toji.json`, an external file, or a network resource. Several pages can reference the same image. The producer stores
 that payload once.
 
 The payload is a single-image PNG. The processor examines its signature, header, chunk bounds, and pixel dimensions

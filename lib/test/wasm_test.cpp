@@ -91,13 +91,13 @@ std::string minimal_prepared_pdf()
         {"/Subtype", QPDFObjectHandle::newName("/application/json")}}));
     auto filespec = pdf.makeIndirectObject(QPDFObjectHandle::newDictionary({
         {"/Type", QPDFObjectHandle::newName("/Filespec")},
-        {"/F", QPDFObjectHandle::newUnicodeString("mainz.json")},
-        {"/UF", QPDFObjectHandle::newUnicodeString("mainz.json")},
+        {"/F", QPDFObjectHandle::newUnicodeString("toji.json")},
+        {"/UF", QPDFObjectHandle::newUnicodeString("toji.json")},
         {"/EF", QPDFObjectHandle::newDictionary({{"/F", ef_stream}, {"/UF", ef_stream}})},
     }));
     auto names = QPDFObjectHandle::newDictionary({{"/EmbeddedFiles",
         QPDFObjectHandle::newDictionary(
-            {{"/Names", QPDFObjectHandle::newArray({QPDFObjectHandle::newUnicodeString("mainz.json"), filespec})}})}});
+            {{"/Names", QPDFObjectHandle::newArray({QPDFObjectHandle::newUnicodeString("toji.json"), filespec})}})}});
     pdf.getRoot().replaceKey("/Names", names);
     QPDFWriter writer(pdf);
     writer.setOutputMemory();

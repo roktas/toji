@@ -404,7 +404,7 @@ module Toji
       prepared, = prepare_profiles
       invalid = @directory.join("invalid-contract.pdf")
       document = HexaPDF::Document.open(prepared)
-      attachment = document.catalog[:Names][:EmbeddedFiles].each_entry.to_h.fetch("mainz.json")[:EF][:F]
+      attachment = document.catalog[:Names][:EmbeddedFiles].each_entry.to_h.fetch("toji.json")[:EF][:F]
       manifest = JSON.parse(attachment.stream)
       manifest["profileSets"][0]["profiles"][0]["overrides"] = {"opacity" => 0.5}
       attachment.stream = JSON.generate(manifest)

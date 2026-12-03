@@ -8,7 +8,7 @@ void verify(const Arguments& args)
     auto document = Document::read(read(args.input, pdf_limit));
     check_interrupt();
     if (!document.has_manifest())
-        throw Error("missing-contract", "PDF has no mainz.json attachment.");
+        throw Error("missing-contract", "PDF has no toji.json attachment.");
     std::cout << "{\"valid\":true,\"version\":1}\n";
 }
 }

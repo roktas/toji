@@ -129,7 +129,7 @@ test(
         await setup(page)
         await page.goto(server.resolvedUrls.local[0])
         const xmp =
-          '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:mainz="https://github.com/roktas/mainz/ns/1.0/"><dc:title><rdf:Alt><rdf:li xml:lang="x-default">Original book</rdf:li></rdf:Alt></dc:title><dc:creator><rdf:Seq><rdf:li>Original author</rdf:li></rdf:Seq></dc:creator><dc:rights>Original rights</dc:rights><mainz:coverPage>3</mainz:coverPage></rdf:Description></rdf:RDF></x:xmpmeta>'
+          '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:toji="https://github.com/roktas/toji/ns/1.0/"><dc:title><rdf:Alt><rdf:li xml:lang="x-default">Original book</rdf:li></rdf:Alt></dc:title><dc:creator><rdf:Seq><rdf:li>Original author</rdf:li></rdf:Seq></dc:creator><dc:rights>Original rights</dc:rights><toji:coverPage>3</toji:coverPage></rdf:Description></rdf:RDF></x:xmpmeta>'
         const original = fixture({
           count: 4,
           profileCount: 2,

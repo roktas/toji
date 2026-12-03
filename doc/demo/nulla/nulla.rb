@@ -2,13 +2,12 @@
 # frozen_string_literal: true
 
 require "fileutils"
+require "hexapdf"
 require "json"
+require "nokogiri"
 require "open3"
 
-kata = File.expand_path(ARGV.fetch(0))
 cli = File.expand_path(ARGV.fetch(1))
-$LOAD_PATH.unshift(File.join(kata, "lib"))
-require "megic"
 
 def command(*arguments)
   out, err, status = Open3.capture3(*arguments)
@@ -24,6 +23,7 @@ files.transform_values! do |name|
   fixture = name == "dolor" ? "#{name}.pdf" : "recipe/#{name}.pdf"
   File.exist?(generated) ? generated : File.expand_path("../../../web/test/fixtures/#{fixture}", __dir__)
 end
+
 bindings = File.join(directory, "inputs.json")
 File.write(bindings, JSON.generate(files))
 aligned = File.join(directory, "aligned.json")
@@ -38,15 +38,29 @@ files.each do |id, path|
     values = node.xpath(".//*[local-name()='li']").map(&:text)
     ["#{node.namespace.prefix}:#{node.name}".downcase, values.empty? ? node.text : values.join(", ")]
   end
+
   input = recipe.fetch("inputs").fetch(id)
   input["title"] = xmp.fetch("dc:title")
   input["xmp"] = xmp
-  cover_page = Integer(xmp.fetch("mainz:coverpage", "1"))
+  cover_page = Integer(xmp.fetch("toji:coverpage", "1"))
   prefix = File.join(directory, id)
-  command("pdftoppm", "-f", cover_page.to_s, "-l", cover_page.to_s, "-singlefile", "-scale-to", "512", "-png", path, prefix)
+  command(
+    "pdftoppm",
+    "-f",
+    cover_page.to_s,
+    "-l",
+    cover_page.to_s,
+    "-singlefile",
+    "-scale-to",
+    "512",
+    "-png",
+    path,
+    prefix
+  )
   input["cover"] = "data:image/png;base64,#{[File.binread("#{prefix}.png")].pack("m0")}"
   raise "Cover exceeds the Recipe limit" if input.fetch("cover").bytesize > 256 * 1024
 end
+
 output = File.join(directory, "nulla.json")
 staged = File.join(directory, "aligned-covers.json")
 File.write(staged, JSON.pretty_generate(recipe) + "\n")

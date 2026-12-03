@@ -29,7 +29,7 @@ void Engine::load_previews(bool validate)
         try {
             auto file = text(preview);
             previews.pages[page] = file;
-            require(file != "mainz.json" && files.contains(file), "Missing preview PNG attachment.");
+            require(file != "toji.json" && files.contains(file), "Missing preview PNG attachment.");
             auto spec = files.at(file);
             require(spec.getKey("/F").isString() && spec.getKey("/UF").isString()
                     && spec.getKey("/F").getUTF8Value() == file && spec.getKey("/UF").getUTF8Value() == file,

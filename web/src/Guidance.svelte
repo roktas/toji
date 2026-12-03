@@ -29,7 +29,7 @@
     "xmp:createdate": "Created",
     "xmp:modifydate": "Modified",
     "xmp:metadatadate": "Metadata date",
-    "mainz:coverpage": "Cover page",
+    "toji:coverpage": "Cover page",
   }
   const key = $props.id()
 </script>

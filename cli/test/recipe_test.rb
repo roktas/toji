@@ -500,7 +500,7 @@ module Toji
       reference = JSON.parse(fixtures.join("ready.json").read).dig("inputs", "book")
       assert_equal(3, reference["pageCount"])
       assert_equal(
-        Digest::SHA256.hexdigest("mainz-page-names-v1\n5:Cover;6:Guides;8:Practice;"),
+        Digest::SHA256.hexdigest("toji-page-names-v1\n5:Cover;6:Guides;8:Practice;"),
         reference["pageNamesSha256"]
       )
       cases.each do |entry|
@@ -640,7 +640,7 @@ module Toji
       broken = @directory.join("broken-manifest.pdf")
       doc = HexaPDF::Document.new
       doc.pages.add
-      doc.files.add(StringIO.new('{"version":1,"pages":[]}'), name: "mainz.json", mime_type: "application/json")
+      doc.files.add(StringIO.new('{"version":1,"pages":[]}'), name: "toji.json", mime_type: "application/json")
       doc.write(broken.to_s)
       invalid_recipe = record.merge("inputs" => {"book" => {}})
       result = run_recipe(invalid_recipe, status: 1, inputs: {"book" => broken})
