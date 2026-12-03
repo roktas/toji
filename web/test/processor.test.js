@@ -179,15 +179,15 @@ test(
       )
       assert.equal(result.failure, "invalid-contract")
       assert.equal(result.parameters.length, 39)
-      assert.ok(result.parameters.every(([family, key]) => family === "megic" && typeof key === "string" && key.length))
-      assert.ok(result.profiles.every((family) => family === "megic"))
-      assert.ok(result.output.every(([id, family, key]) => family === "megic" && key !== id))
+      assert.ok(result.parameters.every(([family, key]) => family === "kata" && typeof key === "string" && key.length))
+      assert.ok(result.profiles.every((family) => family === "kata"))
+      assert.ok(result.output.every(([id, family, key]) => family === "kata" && key !== id))
       assert.equal(new Set(result.output.map(([id]) => id)).size, result.output.length)
       assert.ok(
         new Set(result.output.map(([, , key]) => key)).size < result.output.length,
         "Independent parameters retain repeated semantic keys",
       )
-      assert.deepEqual(result.sets, ["megic", "megic"])
+      assert.deepEqual(result.sets, ["kata", "kata"])
     } finally {
       await browser.close()
     }

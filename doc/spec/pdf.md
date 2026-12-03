@@ -284,7 +284,7 @@ text. Matching is exact and case-sensitive. Separators have no syntax. Consumers
 IDs, titles, filenames, publication metadata, or values. Missing fields permit local editing without cross-file
 matching.
 
-`family` names an authored Style compatibility family, for example `megic`. It is not proof of publisher identity. `key`
+`family` names an authored Style compatibility family, for example `kata`. It is not proof of publisher identity. `key`
 names one stable parameter meaning within that family, for example `guides.stroke-width`. The producer guarantees that
 equal family/key pairs have the same meaning and paint property. The property defines units under
 [Version 1 properties](#version-1-properties). Local schemas can narrow valid values independently. A changed meaning

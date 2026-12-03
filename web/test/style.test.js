@@ -168,7 +168,7 @@ test(
               mimeType: "application/pdf",
               buffer: fixture({
                 count: 3,
-                family: "megic",
+                family: "kata",
                 profileSets: [
                   {
                     id,

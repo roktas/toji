@@ -38,7 +38,10 @@ test(
       assert.deepEqual(await page.locator(".guidance:popover-open th").allTextContents(), [
         "Filename",
         "Title",
-        "Producer",
+        "Author",
+        "Copyright",
+        "Language",
+        "Description",
       ])
       await page.getByRole("button", { name: "Close details", exact: true }).click()
       await page.locator(".input-picker > summary").click()

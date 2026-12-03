@@ -48,7 +48,7 @@ function styleState(
 test("Semantic edits preserve divergent values, drafts, ranges, and independent bindings", () => {
   const entry: Entry = {
     parameter: {
-      family: "megic",
+      family: "kata",
       key: "guides.width",
       schema: { type: "number" },
       binding: { targets: ["guides"], property: "stroke-width" },
@@ -90,7 +90,7 @@ test("Semantic edits preserve divergent values, drafts, ranges, and independent 
   assert.deepEqual(target.drafts, { draft: "invalid" })
   const color: Entry = {
     parameter: {
-      family: "megic",
+      family: "kata",
       key: "guides.color",
       schema: { type: "string" },
       binding: { targets: ["guides"], property: "stroke-color" },
@@ -137,7 +137,7 @@ test("Semantic edits preserve divergent values, drafts, ranges, and independent 
 test("Semantic propagation retains opaque local IDs", () => {
   const entry: Entry = {
     parameter: {
-      family: "megic",
+      family: "kata",
       key: "width",
       schema: { type: "number" },
       binding: { targets: ["guides"], property: "stroke-width" },
@@ -158,7 +158,7 @@ test("Semantic propagation retains opaque local IDs", () => {
 test("Profile matching requires explicit equal families and names", () => {
   const set: ProfileSet = {
     id: "first",
-    family: "megic",
+    family: "kata",
     name: "Choices",
     parameters: ["width"],
     profiles: [{ id: "local", name: "Fine", overrides: {} }],

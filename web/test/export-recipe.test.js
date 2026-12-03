@@ -341,7 +341,13 @@ test(
       )
       await panel.locator(".binding-meta .guidance-trigger").first().click()
       const details = page.locator(".guidance:popover-open")
-      assert.deepEqual(await details.locator("th").allTextContents(), ["Title", "Producer"])
+      assert.deepEqual(await details.locator("th").allTextContents(), [
+        "Author",
+        "Description",
+        "Language",
+        "Copyright",
+        "Title",
+      ])
       await page.keyboard.press("Escape")
       await page.locator(".footnote").getByText("0 of 3 Inputs selected · 3 remaining", { exact: true }).waitFor()
 

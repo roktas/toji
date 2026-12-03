@@ -34,8 +34,8 @@ execute the same Plan in the browser using dolor, without publishing or caching 
 acceptance. The [test guide](../../../doc/test.md#collection-and-geometry) owns geometry acquisition and evidence.
 
 Recipe demo offers the JSON and three distinct PDFs for matching. Input records include titles, XMP fields, digests, and
-covers. The two derived PDFs have long descriptions; the retained four-page snapshot has no description. Output contains
-the first page from each Input with title `Practice session` and cover page 1.
+covers. The two derived PDFs have long descriptions; the four-page snapshot has a short description. Output contains the
+first page from each Input with title `Practice session` and cover page 1.
 
 TOC demo uses the 42-page Lorem Ipsum PDF with 40 outline entries across three levels and 40 contents links. A
 metadata-only Toji manifest names its first page Cover. TOCs demo also loads the 11-page Ipsum Dolor PDF with three

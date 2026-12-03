@@ -10,6 +10,6 @@ A00000000000000000000006 = { isa = PBXFileReference; lastKnownFileType = sourcec
 A00000000000000000000007 = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = Probe.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 A00000000000000000000008 = { isa = XCConfigurationList; buildConfigurations = (A0000000000000000000000A); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
 A00000000000000000000009 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A0000000000000000000000B); runOnlyForDeploymentPostprocessing = 0; };
-A0000000000000000000000A = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = org.toji.Probe; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
+A0000000000000000000000A = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = tr.alef.toji.Probe; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
 A0000000000000000000000B = { isa = PBXBuildFile; fileRef = A00000000000000000000006; };
 }; rootObject = A00000000000000000000001; }

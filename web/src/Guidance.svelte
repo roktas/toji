@@ -23,6 +23,7 @@
     "dc:creator": "Author",
     "dc:rights": "Copyright",
     "dc:subject": "Subject",
+    "dc:language": "Language",
     "pdf:producer": "Producer",
     "pdf:keywords": "Keywords",
     "xmp:creatortool": "Creator",
