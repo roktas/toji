@@ -273,7 +273,7 @@ module Toji
       archives = [prefixes[:zlib].join("lib/libz.a"), prefixes[:jpeg].join("lib/libjpeg.a")]
       hashes = [
         ENV.fetch("ZLIB_SHA256", "0e49a704422319a6800220a83d00db782c350c80c8fe4e5d7a17b835b47ebc6e"),
-        ENV.fetch("JPEG_SHA256", "bab5e1b5994716439b07deeafdd5084837cc566f4a7a0a28c129d1d50a307734")
+        ENV.fetch("JPEG_SHA256", "2867fae902a530d73a73f22e7eb5a539ab2e67642fee5f7442f922ef01e2f7ac")
       ]
       archives.zip(hashes).each do |path, expected|
         raise "Missing static archive: #{path}" unless path.file?
