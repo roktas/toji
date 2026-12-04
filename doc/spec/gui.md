@@ -772,6 +772,8 @@ size. Fit the previews within the viewport's safe area and leave room for system
 aspect ratio and allow scrolling in short viewports or with enlarged text. Each menu preview plays the complete
 screencast at a lower resolution than the player.
 
+The screencast footer credits Alef.
+
 Reduced motion uses static posters. Video playback requires a user action. Its menu and player remain usable with
 enlarged text and narrow viewports.
 

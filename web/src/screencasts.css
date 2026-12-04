@@ -1,6 +1,10 @@
 /* Keeps screencast previews, icon navigation, and format tabs within shared theme edges. */
 
 @layer views {
+  .screencast-credit {
+    justify-content: center;
+    border-block-start: 1px solid var(--border);
+  }
   @scope (.screencasts) {
     .screencast-hint {
       display: block flex;

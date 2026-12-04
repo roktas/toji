@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Credit Alef on the screencast menu and player pages.
+
 ### Changed
 
 - Rename PDF contract identifiers from `mainz` to `toji` (`toji.json` attachment, `toji:coverPage` in
