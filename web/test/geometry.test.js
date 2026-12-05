@@ -570,9 +570,6 @@ test(
         })
         page.on("pageerror", (error) => errors.push(error.message))
         await setup(page)
-        await page.addInitScript(() => {
-          localStorage.setItem("toji:installation", "seen")
-        })
         await page.goto(`${server.resolvedUrls.local[0]}?demo=single&input=page`)
         await page.locator(".composer[aria-busy=false]").waitFor()
         for (const name of ["Input", "Output"]) {

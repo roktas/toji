@@ -158,16 +158,15 @@
       text-align: start;
       & > button {
         float: inline-end;
+        margin-inline-start: var(--gap);
+      }
+      &:has(> p) > button {
+        margin-block-start: max(calc(-1 * var(--gap)), calc((1lh - 44px) / 2));
       }
       & > p {
         white-space: pre-wrap;
+        text-wrap: wrap;
         overflow-wrap: anywhere;
-        padding-inline-end: 44px;
-      }
-      &:has(> p) > button {
-        position: absolute;
-        inset-block-start: max(0px, calc(var(--gap) + (1lh - 44px) / 2));
-        inset-inline-end: calc(var(--gap) / 2);
       }
       & > ul {
         clear: both;

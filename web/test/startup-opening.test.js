@@ -430,7 +430,7 @@ test("Demo variants open the maintained Input with populated or empty Output", a
         ])
           assert.equal(await button.locator("svg").evaluate((svg) => getComputedStyle(svg).strokeWidth), "3px")
       }
-      const welcome = page.getByRole("dialog", { name: "Welcome to PDF Composer", exact: true })
+      const welcome = page.getByRole("dialog", { name: "Welcome to Toji", exact: true })
       if (query === "=empty") {
         await welcome.getByRole("button", { name: "Close welcome", exact: true }).click()
         await page.locator(".page-flight:popover-open").waitFor()
@@ -617,7 +617,7 @@ test("Home asks once before discarding changes and cancellation retains the work
     const preparation = page.locator(".selection-panel").getByLabel("Page selection", { exact: true })
     await preparation.fill("1")
     await preparation.press("Enter")
-    const home = page.getByRole("link", { name: "PDF Composer home", exact: true })
+    const home = page.getByRole("link", { name: "Toji home", exact: true })
     const started = await page.evaluate(() => performance.timeOrigin)
     const warnings = []
     page.once("dialog", async (dialog) => {

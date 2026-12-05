@@ -117,8 +117,8 @@ function prepare() {
     "manifest.webmanifest",
     Buffer.from(
       JSON.stringify({
-        name: "PDF Composer",
-        short_name: "PDF Composer",
+        name: "Toji",
+        short_name: "Toji",
         description: "Select, copy, and arrange PDF pages. Style prepared PDFs on your device.",
         start_url: "./",
         scope: "./",

@@ -653,7 +653,7 @@ test("Input additions reach Output without delaying edits or taking focus", { ti
         await copy()
         await flight.waitFor()
         page.once("dialog", (dialog) => dialog.accept())
-        await page.getByRole("link", { name: "PDF Composer home", exact: true }).click()
+        await page.getByRole("link", { name: "Toji home", exact: true }).click()
         await page.locator(".drop-zone").waitFor()
         assert.equal(await flight.count(), 0, "Leaving the workspace removes the paused preview")
       }

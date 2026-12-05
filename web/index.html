@@ -87,7 +87,7 @@
       <section
         id="startup"
         role="status"
-        aria-label="Loading PDF Composer"
+        aria-label="Loading Toji"
         style="
           max-inline-size: 36rem;
           margin: 0 auto;
@@ -112,8 +112,8 @@
             sans-serif;
         "
       >
-        <h1>PDF Composer needs a newer system</h1>
-        <p id="unsupported-message">This browser or operating system is too old to run PDF Composer.</p>
+        <h1>Toji needs a newer system</h1>
+        <p id="unsupported-message">This browser or operating system is too old to run Toji.</p>
         <p>
           Update your system and browser, then reopen the application. If updates are unavailable, use a newer device.
         </p>
@@ -130,7 +130,7 @@
         const iphone = /iPhone|iPod/.test(agent)
         if (ipad || iphone)
           document.getElementById("unsupported-message").textContent =
-            `This ${ipad ? "iPad" : "iPhone"} needs a newer ${ipad ? "iPadOS" : "iOS"} version to run PDF Composer.`
+            `This ${ipad ? "iPad" : "iPhone"} needs a newer ${ipad ? "iPadOS" : "iOS"} version to run Toji.`
       }
     </script>
     <script type="module" src="/src/main.ts"></script>

@@ -6,6 +6,7 @@
   import type { Magnification } from "./Lens.svelte"
   import type { TourStep } from "./Tour.svelte"
   import Feedback from "./Feedback.svelte"
+  import Guidance from "./Guidance.svelte"
   import Header from "./Header.svelte"
   import Help from "./Help.svelte"
   import Icon from "./Icon.svelte"
@@ -32,6 +33,7 @@
     downloadError,
     demoLoading,
     landing,
+    installationTip = $bindable(false),
     unsaved,
     hasInput,
     hasOutput,
@@ -40,14 +42,13 @@
     hasProfiles,
     onboarding,
     views,
-    firstAction,
-    notify,
     cancelOpen,
     cancelExport,
     cancelStyle,
     retry,
     home,
     showExamples,
+    onInstallationTipSeen,
     onTourChange,
     onHint,
   }: {
@@ -68,6 +69,7 @@
     downloadError?: string
     demoLoading: boolean
     landing: boolean
+    installationTip?: boolean
     unsaved: boolean
     hasInput: boolean
     hasOutput: boolean
@@ -76,20 +78,27 @@
     hasProfiles: boolean
     onboarding: boolean
     views: () => { input: "grid" | "list" | "page" | "style"; output: "grid" | "list" | "page" }
-    firstAction: string
-    notify: (text: string, details?: string) => void
     cancelOpen: () => void
     cancelExport: () => void
     cancelStyle: () => void
     retry: (id: string) => void
     home: () => Promise<void>
     showExamples: () => void
+    onInstallationTipSeen: () => void
     onTourChange: (step?: TourStep) => void
     onHint: (show: boolean) => void
   } = $props()
 
   let logoClicks = 0
   let logoTimer: ReturnType<typeof setTimeout> | undefined
+
+  function closeInstallationTip() {
+    installationTip = false
+    const active = document.activeElement
+    if (active === document.body || active?.closest(".installation-tip")) {
+      document.querySelector<HTMLButtonElement>(".settings-button")?.focus({ preventScroll: true })
+    }
+  }
 
   function logo(event: MouseEvent) {
     if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
@@ -122,7 +131,7 @@
     <a
       class="brand"
       href={import.meta.env.BASE_URL}
-      aria-label="PDF Composer home"
+      aria-label="Toji home"
       title="Home"
       data-replay={logoReplay > 0 || undefined}
       onclick={logo}
@@ -146,9 +155,31 @@
       {cancelStyle}
       {retry}
     />
+    {#if landing && installationTip}
+      <div class="installation-tip">
+        <Guidance
+          title="Install Toji"
+          label="Install Toji"
+          tooltip="Installation tip"
+          details="To open Toji in its own app window, choose Install application in Settings."
+          showIcon
+          onToggle={(open) => (open ? onInstallationTipSeen() : closeInstallationTip())}
+        />
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Dismiss installation tip"
+          title="Dismiss"
+          onclick={() => {
+            onInstallationTipSeen()
+            closeInstallationTip()
+          }}><Icon name="close" /></button
+        >
+      </div>
+    {/if}
     <div class="header-actions">
-      <span class="header-note" title="Processed on your device. No uploads."><Icon name="lock" />On your device</span
-      ><Help
+      <span class="header-note" title="Processed on your device. No uploads."><Icon name="lock" />On your device</span>
+      <Help
         bind:this={help}
         {hasInput}
         {hasOutput}
@@ -156,11 +187,6 @@
         {hasProfiles}
         {views}
         {onboarding}
-        dismissed={() =>
-          notify(
-            "Install in Settings.",
-            "Open Settings and choose Install application whenever you want to install PDF Composer.",
-          )}
         change={onTourChange}
         hint={onHint}
       /><Settings bind:magnification {workspace} {hasInput} install={() => help?.showInstallation()} /><Theme />

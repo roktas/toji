@@ -1,4 +1,4 @@
-<!-- Keeps optional app installation guidance separate from the product tour. -->
+<!-- Shows installation help from Settings and handles browser installation prompts. -->
 
 <script lang="ts">
   import { onMount } from "svelte"
@@ -10,15 +10,6 @@
     prompt: () => Promise<void>
     userChoice: Promise<{ outcome: "accepted" | "dismissed" }>
   }
-  let {
-    pending = $bindable(false),
-    recommend,
-    dismissed,
-  }: {
-    pending?: boolean
-    recommend: boolean
-    dismissed: () => void
-  } = $props()
   let dialog = $state<HTMLDialogElement>()
   let prompt = $state<Prompt>()
   let ios = $state(false)
@@ -30,20 +21,8 @@
   let failed = $state(false)
   let previous: Element | null = null
 
-  function remember() {
-    try {
-      localStorage.setItem("toji:installation", "seen")
-    } catch {
-      /* Dismissal lasts for this page when storage is unavailable. */
-    }
-  }
   function close() {
-    if (dialog?.open) dialog.close()
-    else {
-      remember()
-      if (pending) dismissed()
-      pending = false
-    }
+    dialog?.close()
   }
   export function open() {
     previous = document.activeElement
@@ -65,9 +44,8 @@
           : "You can continue in this browser."
       details =
         choice.outcome === "accepted"
-          ? "Your browser will finish installing PDF Composer in the background."
-          : "You can install PDF Composer later from Settings."
-      remember()
+          ? "Your browser will finish installing Toji in the background."
+          : "You can install Toji later from Settings."
     } catch {
       failed = true
       message = "Installation is unavailable. You can continue in this browser."
@@ -82,11 +60,10 @@
     prompt = event as Prompt
   }
   function installed() {
+    failed = false
     message = "App installed."
-    details = "PDF Composer is installed on this device and can open from your apps."
+    details = "Toji is installed on this device. You can open it from your apps."
     prompt = undefined
-    remember()
-    pending = false
     if (dialog?.open) close()
   }
   onMount(() => {
@@ -98,22 +75,9 @@
     const mode = matchMedia("(display-mode: standalone)")
     const update = () => {
       standalone = mode.matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
-      if (standalone && dialog?.open) {
-        pending = false
-        close()
-      }
+      if (standalone && dialog?.open) close()
     }
     update()
-    let seen = false
-    try {
-      seen = localStorage.getItem("toji:installation") === "seen"
-    } catch {
-      /* First-visit guidance remains dismissible without persistent storage. */
-    }
-    if (recommend && ios && !standalone && !seen) {
-      pending = true
-      open()
-    }
     window.addEventListener("beforeinstallprompt", offered)
     window.addEventListener("appinstalled", installed)
     mode.addEventListener("change", update)
@@ -143,15 +107,12 @@
   title="Install application"
   closeLabel="Close installation help"
   onclose={() => {
-    remember()
-    if (pending) dismissed()
-    pending = false
     if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true })
   }}
 >
-  {#if standalone}<p>PDF Composer is running in its own app window.</p>
+  {#if standalone}<p>Toji is running in its own app window.</p>
   {:else}
-    <p>Open PDF Composer in its own window, with more room for your pages. You can also keep using this browser.</p>
+    <p>Open Toji in its own window, with more room for your pages. You can also keep using this browser.</p>
     {#if ios}<p>In Safari, choose Share, then Add to Home Screen. Open the saved icon to use the app.</p>
     {:else if safari}<p>If Safari offers File → Add to Dock, choose it to save the app.</p>
     {:else if !prompt}<p>
@@ -159,7 +120,7 @@
       </p>{/if}
   {/if}
   <div class="installation-actions">
-    <button class="primary" onclick={close}>{pending ? "Use browser" : "Close"}</button>
+    <button class="primary" onclick={close}>Close</button>
     {#if prompt && !standalone}<button onclick={install} disabled={requesting}>Install application</button>{/if}
   </div>
 </Dialog>

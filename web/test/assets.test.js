@@ -116,7 +116,7 @@ test("Vite verifies Toji packages and publishes complete asset revisions", () =>
       await next.close();
       writeFileSync("public/revision.txt", "parallel");
       await Promise.all(Array.from({ length: 3 }, () => new Promise((resolve, reject) => {
-        const child = spawn(process.execPath, ["--input-type=module", "-e", 'import assert from "node:assert/strict"; import { readFileSync } from "node:fs"; import { createServer } from "vite"; const server = await createServer(); const assets = server.config.publicDir; await server.close(); assert.equal(JSON.parse(readFileSync(assets + "/manifest.webmanifest")).name, "PDF Composer"); assert.equal(readFileSync(assets + "/processor.wasm", "utf8"), "test"); assert.equal(readFileSync(assets + "/revision.txt", "utf8"), "parallel");'], { stdio: ["ignore", "ignore", "pipe"] });
+        const child = spawn(process.execPath, ["--input-type=module", "-e", 'import assert from "node:assert/strict"; import { readFileSync } from "node:fs"; import { createServer } from "vite"; const server = await createServer(); const assets = server.config.publicDir; await server.close(); assert.equal(JSON.parse(readFileSync(assets + "/manifest.webmanifest")).name, "Toji"); assert.equal(readFileSync(assets + "/processor.wasm", "utf8"), "test"); assert.equal(readFileSync(assets + "/revision.txt", "utf8"), "parallel");'], { stdio: ["ignore", "ignore", "pipe"] });
         let errors = "";
         child.stderr.on("data", (chunk) => errors += chunk);
         child.on("error", reject);
@@ -130,8 +130,8 @@ test("Vite verifies Toji packages and publishes complete asset revisions", () =>
       assert.ok(existsSync(assets + "/dolor.pdf"));
       assert.equal(readFileSync(assets + "/provenance.json", "utf8"), readFileSync(process.env.TOJI_WASM_DIR + "/provenance.json", "utf8"));
       const manifest = JSON.parse(readFileSync(assets + "/manifest.webmanifest", "utf8"));
-      assert.equal(manifest.name, "PDF Composer");
-      assert.equal(manifest.short_name, "PDF Composer");
+      assert.equal(manifest.name, "Toji");
+      assert.equal(manifest.short_name, "Toji");
       assert.equal(manifest.description, "Select, copy, and arrange PDF pages. Style prepared PDFs on your device.");
       assert.deepEqual(manifest.icons, [
         { src: "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

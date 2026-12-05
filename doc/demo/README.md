@@ -51,11 +51,11 @@ collection. No large PDF enters the production assets or offline cache.
 
 ## Optional tools
 
-- Reading samples: ConTeXt LMTX with EB Garamond, QPDF, and the native Toji CLI for lorem's metadata-only manifest.
+- Reading samples: ConTeXt LMTX with EB Garamond, QPDF, and `toji` for lorem's metadata-only manifest.
 - Use Kata's locked Ruby dependencies and renderer for the practice samples and Recipe. Put the checkouts at `../kata`
   and `../sumi`. The `dolor` task requires Sumi to run `toji imprint`.
 - Recipe covers: Poppler's `pdftoppm`.
-- Magna: the native Toji CLI and QPDF. It needs no renderer when the retained dolor PDF is available.
+- Magna: `toji` and QPDF. It needs no renderer when the retained dolor PDF is available.
 
 `TOJI_CLI` selects a different native executable. `KATA` selects a different Kata checkout. No task installs tools or
 updates dependencies. The reading samples were rendered with ConTeXt `2026.07.06 13:29` and LuaMetaTeX `2.11.09`. The

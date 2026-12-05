@@ -23,7 +23,7 @@
       : "A new application version is ready. Choose Update application in the footer to reload.",
   )
   const offlineReadyDetails =
-    "Application files are saved on this device. You can use PDF Composer without an internet connection."
+    "Application files are saved on this device. You can use Toji without an internet connection."
   const installFailed = "Offline setup failed. Reload this page in a moment. If it keeps failing, report it."
   function report(text: string, kind: "info" | "notice" | "error" = "info", details?: string) {
     notify("")
@@ -37,7 +37,7 @@
   const message = (event: MessageEvent) => {
     if (event.data === "update-blocked") {
       updating = false
-      report("Close other PDF Composer tabs before updating.", "error")
+      report("Close other Toji tabs before updating.", "error")
     }
   }
   onMount(() => {
@@ -60,7 +60,7 @@
           if (["installed", "activating", "activated"].includes(worker.state)) {
             waiting = value.active && value.waiting === worker ? worker : undefined
             report(
-              waiting ? updateReady : "PDF Composer is ready for offline use.",
+              waiting ? updateReady : "Toji is ready for offline use.",
               "notice",
               waiting ? updateDetails : offlineReadyDetails,
             )
@@ -116,7 +116,7 @@
   <button
     type="button"
     disabled={busy || updating}
-    title={busy ? "Download and close your PDF before updating." : "Update PDF Composer"}
+    title={busy ? "Download and close your PDF before updating." : "Update Toji"}
     onclick={update}>Update application</button
   >
 {/if}

@@ -225,7 +225,7 @@ test(
         assert.ok(header.above >= 12 && header.above <= 20, "Recipe heading sits closer to the filename")
         assert.ok(header.below >= 24, "Recipe supporting text leaves clear space above the PDF choices")
         await page.emulateMedia({ reducedMotion: "no-preference" })
-        await page.getByRole("link", { name: "PDF Composer home", exact: true }).dblclick()
+        await page.getByRole("link", { name: "Toji home", exact: true }).dblclick()
         await page.waitForFunction(
           () => document.querySelector(".load-mark")?.getAnimations()[0]?.playState === "running",
         )
@@ -1046,7 +1046,7 @@ test(
         assert.match(dialog.message(), /have not been downloaded/, "Recipe export retains the PDF unsaved warning")
         await dialog.dismiss()
       })
-      await page.getByRole("link", { name: "PDF Composer home", exact: true }).click()
+      await page.getByRole("link", { name: "Toji home", exact: true }).click()
       await confirmation
       const pdfPending = page.waitForEvent("download")
       await page.locator(".composer").getByRole("button", { name: "Download", exact: true }).click()

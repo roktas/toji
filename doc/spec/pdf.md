@@ -14,8 +14,8 @@ This document defines the version 1 Toji file contract: editable paint, page met
 
 ## Prepared PDFs
 
-A prepared PDF carries editable painting choices, their original baselines, and saved overrides. PDF Composer can change
-its declared colors, line widths, opacity, or visibility while keeping text, layout, and path geometry fixed. The PDF
+A prepared PDF carries editable painting choices, their original baselines, and saved overrides. Toji can change its
+declared colors, line widths, opacity, or visibility while keeping text, layout, and path geometry fixed. The PDF
 remains editable and resettable without its drawing source or producer. Ordinary viewers render its saved appearance.
 Ordinary PDFs support page composition but have no Toji Style controls.
 
@@ -755,7 +755,7 @@ workspace terms.
 | Binding                  | One parameter's connection to one property on eligible records in declared targets.                              |
 | Effective style          | Paint state after baseline, overrides, and display combine. Hidden targets retain selected values.               |
 | Publication              | Producer-declared logical document identity and integer compatibility veto.                                      |
-| Toji                     | Project, contract, processor, reference Imprinter, CLI, and WASM boundary, consumed by PDF Composer.             |
+| Toji                     | Project that includes the file contract, processor, reference Imprinter, CLI, WASM adapter, and web app.         |
 | Manifest                 | Embedded declaration of the ordered page array, optional page metadata, and any editable paint and presentation. |
 | Locator                  | Ordered Form invocation path and paint marker resolving one record in a page region.                             |
 | Marker                   | Local empty PDF property resource identifying one balanced Figure sequence.                                      |
@@ -775,7 +775,6 @@ workspace terms.
 | Prepared PDF             | Materialized editable geometry, valid manifest, resolved bindings, and immutable baselines in one PDF.           |
 | Preview image            | Producer-supplied PNG representing the saved page at thumbnail size.                                             |
 | Presentation group       | Ordered parameter references with title/description, without style identity or assignment scope.                 |
-| PDF Composer             | Local web consumer for page composition and Input instance styling.                                              |
 | Reference application    | Consumer exposing the common processor. File conformance does not depend on its widgets.                         |
 | Record set               | Shared ordered locator syntax retaining separate occurrences and baseline identities.                            |
 | Region                   | Unique occurrence scope with ordered paint records, belonging to one target.                                     |

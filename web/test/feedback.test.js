@@ -150,9 +150,6 @@ test("Header messages fit representative Apple touch layouts", { timeout: 90000 
         const errors = []
         page.on("pageerror", (error) => errors.push(error.message))
         await setup(page)
-        await page.addInitScript(() => {
-          localStorage.setItem("toji:installation", "seen")
-        })
         const fit = async (popup) => {
           const geometry = await popup.evaluate((element) => ({
             box: element.getBoundingClientRect().toJSON(),
@@ -511,7 +508,7 @@ test(
         channel: engine === chromium ? process.env.PLAYWRIGHT_CHANNEL || undefined : undefined,
       })
       try {
-        const page = await browser.newPage({ userAgent: "iPhone Safari", reducedMotion: "reduce" })
+        const page = await browser.newPage({ reducedMotion: "reduce" })
         await setup(page)
         await page.addInitScript(() => {
           const read = File.prototype.arrayBuffer
@@ -524,15 +521,13 @@ test(
         await page.clock.install()
         await page.clock.pauseAt(new Date())
         await page.goto(server.resolvedUrls.local[0])
-        await page.getByRole("button", { name: "Use browser", exact: true }).click()
-        const notice = page.locator(".header-feedback .notice")
+        await page.getByRole("button", { name: "Settings", exact: true }).waitFor()
+        await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")))
+        const notice = page.locator('.header-feedback .feedback[data-kind="notice"]')
         await notice.waitFor()
         await matrix(page, notice, "notice", () => page.clock.runFor(50))
         await notice.getByRole("status").getByRole("button").click()
-        assert.match(
-          await notice.locator(".message-details:popover-open p").innerText(),
-          /Open Settings and choose Install application/,
-        )
+        assert.match(await notice.locator(".message-details:popover-open p").innerText(), /open it from your apps/)
         await notice.getByRole("button", { name: "Dismiss notification", exact: true }).focus()
         await notice.getByRole("button", { name: "Dismiss notification", exact: true }).click()
         await page.locator(".header-actions .help-button:focus").waitFor()
@@ -555,7 +550,27 @@ test(
         const cancel = await progress.getByRole("button", { name: "Cancel", exact: true }).boundingBox()
         assert.ok(label.width > 1 && label.x + label.width < spinner.x && spinner.x + spinner.width < cancel.x)
         await details.press("Enter")
-        assert.match(await progress.getByLabel("Message details", { exact: true }).innerText(), /unbroken-segment/)
+        const panel = progress.getByLabel("Message details", { exact: true })
+        assert.match(await panel.innerText(), /unbroken-segment/)
+        await page.setViewportSize({ width: 390, height: 844 })
+        const lines = await panel.evaluate((element) => {
+          const close = element.querySelector("button").getBoundingClientRect()
+          const range = document.createRange()
+          range.selectNodeContents(element.querySelector("p"))
+          const text = Array.from(range.getClientRects())
+          return {
+            usesFullWidth: text.some((line) => line.top >= close.bottom && line.right > close.left + 1),
+            overlapsClose: text.some(
+              (line) => line.top < close.bottom && line.bottom > close.top && line.right > close.left,
+            ),
+            fits: element.scrollWidth <= element.clientWidth,
+          }
+        })
+        assert.deepEqual(lines, { usesFullWidth: true, overlapsClose: false, fits: true })
+        if (process.env.TOJI_CAPTURE_SCREENSHOTS) {
+          const directory = resolve("../.local/var/web/feedback")
+          await page.screenshot({ path: resolve(directory, `opening-details-${engine.name()}.png`) })
+        }
         await page.keyboard.press("Escape")
         await progress.getByRole("button", { name: "Cancel", exact: true }).click()
         await page.evaluate(() => window.releaseOpening())
@@ -759,6 +774,14 @@ test("Dismissing a repeatable header error allows the same failure to report aga
     await triggerFailure()
     await alert.waitFor()
     assert.match(await alert.textContent(), /Installation unavailable|unavailable/i)
+    await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")))
+    await installation.waitFor({ state: "hidden" })
+    await page
+      .locator(".header-feedback")
+      .getByRole("status")
+      .getByRole("button", { name: "App installed", exact: true })
+      .waitFor()
+    assert.equal(await alert.isVisible(), false)
   } finally {
     await browser.close()
   }

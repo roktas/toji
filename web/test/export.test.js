@@ -890,7 +890,7 @@ test(
         assert.equal(await (await pending).failure(), null)
         page.once("dialog", (dialog) => dialog.dismiss())
         const confirmation = page.waitForEvent("dialog")
-        await page.getByRole("link", { name: "PDF Composer home", exact: true }).click()
+        await page.getByRole("link", { name: "Toji home", exact: true }).click()
         assert.equal((await confirmation).type(), "confirm")
         assert.equal(await input.locator(".input-current").textContent(), "Used.pdf")
         await page.close()

@@ -1,4 +1,4 @@
-# PDF Composer graphical interface
+# Toji graphical interface
 
 This document owns visual rules, layout references, focus presentation, motion, and the [UI glossary](#ui-glossary). The
 [workspace contract](web.md) owns behavior and product terminology. [Stylesheets](../../web/src/main.css) and component
@@ -813,20 +813,24 @@ switch and stays within the viewport. Its instruction uses the header notificati
 instruction. [workspace contract](web.md#help-and-onboarding) owns hint eligibility, dismissal, and tour state
 restoration.
 
-App installation guidance uses a separate native dialog. Use browser has primary emphasis. The optional native
-installation action has secondary emphasis. The title and visible close icon share a vertical centerline. Narrow layouts
-and enlarged text retain scrolling within the dialog. Installation guidance does not change workspace geometry or Grid
-capacity. [workspace contract](web.md#help-and-onboarding) owns startup eligibility, dismissal, and access through
-Settings → Install application.
+The installation tip sits in the center of the landing header when space permits. It pairs the information icon with
+Install Toji and has a separate Dismiss button. Compact headers can use the icon with an accessible name or place the
+tip on a second row. Activating the tip opens a nonmodal information panel. Closing that panel removes the tip. Keyboard
+focus moves to Settings when it would otherwise return to the removed control.
+
+Settings → Install application opens a native dialog with platform instructions. The title and visible close icon share
+a vertical centerline. Narrow layouts and enlarged text retain scrolling within the dialog. The
+[workspace contract](web.md#help-and-onboarding) owns eligibility and access.
 
 Landing PDF and Recipe actions share one row with equal widths. Narrow phones leave additional space between these
 actions and the frame edges, and between the actions and the screencast link. Inline frame padding stays capped at 2.5%
 of the container width. Enlarged text can stack the actions when space is insufficient. Inline padding grows on wide
 screens. File details use a table with end-aligned field names, start-aligned values, and a gap instead of colons.
 
-The landing product name retains a readable minimum independently of the purpose heading. Enlarged text scales the name
-and permits wrapping. File dragging reveals the drop overlay. The file chooser remains the primary opening action.
-Keyboard focus highlights the landing frame. A touch press keeps its feedback on the chooser without tinting the frame.
+The landing heading starts with the product name in larger small caps. The smaller text starts beside the name. The
+sentence fits on one line on wide desktops and wraps on narrower screens. File dragging reveals the drop overlay. The
+file chooser remains the primary opening action. Keyboard focus highlights the landing frame. A touch press keeps its
+feedback on the chooser without tinting the frame.
 
 ## Feedback presentation
 
@@ -867,7 +871,8 @@ the active operation. Active feedback remains visible during document scrolling 
 Message-panel action buttons use the shared action width and height, matching ordinary screen controls such as Cancel
 and Change PDF. Do not stretch them across the panel. Center the action group below the explanation with one standard
 gap. Put two actions side by side when they fit; otherwise stack whole buttons. Use short, single-line labels. Place a
-concise explanation beside the Close control above the actions; do not reserve an empty heading row.
+concise explanation beside the Close control above the actions. Each line can fill the available width below the close
+button. Preserve paragraph breaks and wrap long filenames to fit.
 
 The footer owns workspace status and completed operation reports. The header owns notifications, warnings, and error
 messages, including failures inside dialogs. Modal feedback stays visible and operable above its backdrop. An invalid
@@ -1002,7 +1007,7 @@ CI uploads layout failure screenshots as `layout-<group>` artifacts and retains 
 
 ## UI glossary
 
-This glossary gives English names and Turkish equivalents for the UI elements in PDF Composer. The tables group repeated
+This glossary gives English names and Turkish equivalents for the UI elements in Toji. The tables group repeated
 instances by element type. PDF-authored group and object labels vary with each document.
 
 ### Glossary topics
@@ -1350,9 +1355,9 @@ Their visual popover name does not require every panel to use the browser's Popo
 | ----------------- | --------------------- | ------------------------------------------------------------------------------------------ |
 | Landing page      | Açılış sayfası        | The page visible before the workspace opens.                                               |
 | Hero section      | Ana tanıtım alanı     | The main area with the product name, heading, explanation, file picker, and large graphic. |
-| Product name      | Ürün adı              | The large “PDF Composer” text.                                                             |
-| Hero heading      | Ana başlık            | The “Select pages and style prepared PDFs.” heading.                                       |
-| Supporting copy   | Destekleyici açıklama | The short explanation and desktop ordinary-PDF support text below the heading.             |
+| Product name      | Ürün adı              | The large “Toji” text.                                                                     |
+| Hero heading      | Ana başlık            | The “Toji lets you select pages and style prepared PDFs” heading.                          |
+| Supporting copy   | Destekleyici açıklama | The short paragraph about PDF page repetition and styling below the heading.               |
 | Inline link       | Metin içi bağlantı    | The prepared link within the hero heading.                                                 |
 | Hero graphic      | Ana görsel            | The large logo graphic.                                                                    |
 | File drop zone    | Dosya bırakma alanı   | The main framed area that accepts PDF file drops.                                          |

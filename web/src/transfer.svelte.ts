@@ -229,7 +229,7 @@ export class Transfer {
       ...("dataTransfer" in event ? { pointer: "native" } : { pointer: "touch", contact: contact! }),
     }
     if ("dataTransfer" in event && event.dataTransfer) {
-      event.dataTransfer.setData("text/plain", "PDF Composer pages")
+      event.dataTransfer.setData("text/plain", "Toji pages")
       event.dataTransfer.effectAllowed = value.kind === "source" ? "copy" : "move"
       if (image) {
         attachNativeDragCanvas(event.dataTransfer)

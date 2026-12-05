@@ -23,7 +23,6 @@
     onboarding = true,
     change,
     hint,
-    dismissed,
   }: {
     hasInput: boolean
     hasOutput: boolean
@@ -33,7 +32,6 @@
     onboarding?: boolean
     change: (step?: TourStep) => void
     hint: (show: boolean) => void
-    dismissed: () => void
   } = $props()
 
   const id = $props.id()
@@ -45,9 +43,7 @@
     ...(workspace && coarse.current ? (["touch"] as const) : []),
   ])
   const labels = { keyboard: "Keyboard", mouse: "Mouse", touch: "Touch" }
-  let installationPending = $state(false)
   let installation: ReturnType<typeof Install>
-  const guidance = $derived(onboarding && !installationPending)
   let help = $state<HTMLDialogElement>()
   let modes = $state<HelpModes>({ Input: "grid", Output: "grid" })
   const contexts = $derived([
@@ -135,7 +131,7 @@
   onclick={showHelp}><Icon name="help" /></button
 >
 
-<Install bind:this={installation} bind:pending={installationPending} recommend={onboarding} {dismissed} />
+<Install bind:this={installation} />
 <Dialog bind:dialog={help} class="help-dialog" title="Help" closeLabel="Close help" labelledBy={false}>
   <Feedback kind="notice" class="help-screencasts">
     <p>
@@ -166,7 +162,7 @@
 <Welcome
   bind:this={welcome}
   {id}
-  {guidance}
+  guidance={onboarding}
   {hasInput}
   {hasOutput}
   {touring}

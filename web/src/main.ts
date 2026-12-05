@@ -5,7 +5,7 @@ if ((window as Window & { tojiSupported?: boolean }).tojiSupported) {
   const loading = document.getElementById("startup")!
   function fail() {
     const heading = document.createElement("h1")
-    heading.textContent = "PDF Composer could not load"
+    heading.textContent = "Toji could not load"
     const message = document.createElement("p")
     message.textContent = "Reload the page to try again."
     const reload = document.createElement("button")

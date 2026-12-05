@@ -9,6 +9,8 @@
     label,
     ariaLabel,
     tooltip,
+    showIcon = false,
+    onToggle,
   }: {
     title: string
     details?: string
@@ -16,6 +18,8 @@
     label?: string
     ariaLabel?: string
     tooltip?: string
+    showIcon?: boolean
+    onToggle?: (open: boolean) => void
   } = $props()
   const names: Record<string, string> = {
     "dc:title": "Title",
@@ -37,11 +41,12 @@
 
 {#if details?.trim() || (fields && Object.keys(fields).length)}
   <button
-    class={label ? "guidance-label" : "icon-button guidance-trigger"}
+    class={[label ? "guidance-label" : "guidance-trigger", (!label || showIcon) && "icon-button"]}
     popovertarget={`${key}-details`}
     aria-label={ariaLabel || label || `Details for ${title}`}
     title={tooltip ?? `Details for ${title}`}
-    >{#if label}{label}{:else}<Icon name="info" />{/if}</button
+    >{#if !label || showIcon}<Icon name="info" />{/if}{#if label && showIcon}<span>{label}</span
+      >{:else if label}{label}{/if}</button
   >
   <!-- Text clicks must not activate an enclosing disclosure; Close keeps its native action. -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
@@ -56,12 +61,15 @@
     onclick={(event: MouseEvent) => {
       if (!(event.target as Element).closest("button")) event.preventDefault()
     }}
+    onbeforetoggle={(event: ToggleEvent) => {
+      if (event.newState === "open") onToggle?.(true)
+    }}
     ontoggle={(event: ToggleEvent & { currentTarget: HTMLElement }) => {
       if (event.newState === "open") {
         event.currentTarget.scrollTop = 0
         // The opening event can arrive after focus has entered a control.
         if (!event.currentTarget.contains(document.activeElement)) event.currentTarget.focus({ preventScroll: true })
-      }
+      } else onToggle?.(false)
     }}
   >
     <span class="guidance-heading">

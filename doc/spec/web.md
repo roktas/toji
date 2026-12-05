@@ -1,9 +1,9 @@
-# PDF Composer workspace
+# Toji workspace
 
-PDF Composer builds one Output from selected pages of local PDFs. The workspace supports extraction, duplication,
-repetition, removal, and ordering across Inputs. Prepared PDFs also expose their declared Style controls. Ordinary PDFs
-support page composition. Input retains its opened appearance. Output shows the arranged pages with completed Input
-styles. Download, Share, and Print use the generated Output PDF.
+Toji builds one Output from selected pages of local PDFs. The workspace supports extraction, duplication, repetition,
+removal, and ordering across Inputs. Prepared PDFs also expose their declared Style controls. Ordinary PDFs support page
+composition. Input retains its opened appearance. Output shows the arranged pages with completed Input styles. Download,
+Share, and Print use the generated Output PDF.
 
 This document owns workspace behavior and the [product glossary](#glossary). The [GUI contract](gui.md) owns visual
 rules, layout references, and [UI anatomy](gui.md#ui-glossary). The [PDF contract](pdf.md) owns file and painting rules.
@@ -981,9 +981,9 @@ not flash. Failed images show a retry instruction. The player does not load PDF 
 excludes screencast media. The optional [capture scripts](../help/README.md) run only on explicit request.
 
 The first successful PDF opening shows a dismissible welcome about Input, Output, and Download. Skip and Take a tour
-remember dismissal locally. No document information is stored. `?reset` clears only that dismissal, consumes itself
-once, and preserves other query values and the fragment. The next successful opening shows the welcome. The installed
-offline application supports the same entrypoint. It adds no visible Settings control.
+remember dismissal locally. `?reset` clears the welcome and installation tip preferences. It removes itself from the URL
+and preserves other query values and the fragment. The next successful opening shows the welcome. The installed offline
+application supports the same entrypoint.
 
 Help remains available on the landing page and in the workspace on all platforms. The landing explains that opening a
 PDF makes page controls available. An open workspace adds Keyboard and Mouse for fine-pointer input, and Touch for
@@ -993,14 +993,12 @@ workspace. Settings remains available on the landing page and in the workspace. 
 version, Build ID, and the repository link. An open Input also adds lens magnification. Escape, close, or outside click
 dismisses Settings and restores focus. Theme choice persists locally with system fallback.
 
-App installation help is separate from the welcome and Product tour. The first iPhone or iPad browser visit shows a
-dismissible introduction before a pending welcome. Use browser and Close permit normal PDF work. Standalone launches
-show no recommendation. Desktop startup stays quiet. Settings → Install application opens installation guidance. Closing
-the first recommendation shows a Notice that points to that action. Dismissal keeps manual installation help available.
+The landing header shows an installation tip on iPhone and iPad. Dismiss the tip directly or open its details. Either
+action records the tip as seen in `toji:installation`. Closing the details removes the tip. If storage is unavailable,
+the tip can return on the next visit. Desktop and standalone launches skip the tip. In development, `?reset` also
+previews it on desktop.
 
-Installation dismissal uses `toji:installation` independently of `toji:onboarding`. If storage is unavailable, dismissal
-lasts for the current page. Browser and standalone storage can differ. Installation does not replay the tour. `?reset`
-continues to reset only the welcome dismissal. Manual installation help closes active tour guidance first.
+Settings → Install application opens installation guidance and closes any active Product tour.
 
 Chromium installation requires an available `beforeinstallprompt` event and a user action. An accepted prompt means
 installation was requested. Only `appinstalled` reports completion. iOS help describes Safari's Add to Home Screen
@@ -1074,7 +1072,7 @@ Supported browsers fetch startup code and styles alongside the bootstrap. Applic
 spinner until imports and mounting succeed. A loading failure offers Reload. The landing page defers the page editor
 until a workspace opens. The editor shows a spinner while it loads and offers Reload if it fails.
 
-The [Plan contract](lib.md#plans-and-composition) owns serialization and processor validation. PDF Composer sends only
+The [Plan contract](lib.md#plans-and-composition) owns serialization and processor validation. The web app sends only
 referenced Inputs, with complete override maps, and binds Input IDs to immutable bytes separately. A Blank-only Plan
 needs no Input bindings. Selections, labels, view state, invalid drafts, local paths, and PDF bytes stay outside the
 Plan. The application supplies immediate field feedback. The processor remains authoritative for references, values,
@@ -1201,7 +1199,6 @@ The [PDF glossary](pdf.md#glossary) owns file and painting terms.
 | Padding            | Alignment-generated Blanks that remain visible and count toward Output pages.                                            |
 | Paint duo          | Combined color and opacity control retaining separate parameter identities and resets.                                   |
 | Part               | Page sequence with shared repetition and front alignment. Its styles belong to referenced Input instances.               |
-| PDF Composer       | Local web application for page composition and declared styles in prepared PDFs.                                         |
 | Product tour       | Contextual explanation of actual controls without changing document choices.                                             |
 | Recipe             | Portable JSON choices that resolve against bound Inputs into a Plan.                                                     |
 | Quartet            | Fill, Stroke, Width, and Visibility presentation for one Style object.                                                   |
@@ -1209,4 +1206,5 @@ The [PDF glossary](pdf.md#glossary) owns file and painting terms.
 | Selection          | Temporary ordered physical pages from one Input, including repeats, prepared for addition.                               |
 | Share              | Mobile action that hands the completed Output File to the system sharing panel.                                          |
 | Style profile      | Named choice replacing one profile set's Input overrides.                                                                |
+| Toji               | Product name used in the browser and for the installed app.                                                              |
 | UI group           | Authored presentation section whose order does not alter bindings or assignment scope.                                   |

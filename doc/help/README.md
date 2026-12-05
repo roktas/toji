@@ -30,7 +30,7 @@ the selected file. No simulated operating-system dialog appears.
 ## Record again
 
 Requirements are the pinned web dependencies, full Playwright Chromium, FFmpeg with VP9 and H.264 encoders, `ffprobe`,
-and `img2webp`. The native Toji CLI at `.local/var/cpp/build/native/toji` inspects each downloaded PDF. The runner uses
+and `img2webp`. The `toji` command at `.local/var/cpp/build/native/toji` inspects each downloaded PDF. The runner uses
 Playwright's `page.screencast` API from the [pinned web dependencies](../../web/package.json).
 
 Run these commands from the repository root:

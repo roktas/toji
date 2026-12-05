@@ -60,9 +60,6 @@ async function checkMobile(browser, url) {
     try {
       const page = await context.newPage()
       await setup(page)
-      await page.addInitScript(() => {
-        localStorage.setItem("toji:installation", "seen")
-      })
       await page.goto(`${url}?demo=empty`)
       await page.getByText("Demo workspace ready.", { exact: true }).waitFor()
       await page.evaluate((value) => (document.documentElement.style.fontSize = value), text)
@@ -173,7 +170,7 @@ test("Startup import and mount failures offer reload in development and producti
         })
         await page.goto(server.resolvedUrls.local[0])
         const recovery = page.getByRole("alert")
-        await recovery.getByRole("heading", { name: "PDF Composer could not load" }).waitFor()
+        await recovery.getByRole("heading", { name: "Toji could not load" }).waitFor()
         assert.equal(await page.locator("#app > *").count(), 1)
         await page.unroute(route)
         await recovery.getByRole("button", { name: "Reload", exact: true }).click()
@@ -205,7 +202,7 @@ test("Startup shows an accessible spinner before application imports finish", { 
         })
         try {
           await page.goto(server.resolvedUrls.local[0], { waitUntil: "domcontentloaded" })
-          const status = page.getByRole("status", { name: "Loading PDF Composer", exact: true })
+          const status = page.getByRole("status", { name: "Loading Toji", exact: true })
           await status.waitFor()
           assert.equal((await status.innerText()).trim(), "")
           const spinner = status.locator(".startup-spinner")
@@ -293,7 +290,7 @@ test("Cold startup reaches the landing page before workspace code loads", { time
     requests.length = 0
     page.on("dialog", (dialog) => dialog.accept())
     await page.reload()
-    await page.getByRole("heading", { name: "PDF Composer needs a newer system", exact: true }).waitFor()
+    await page.getByRole("heading", { name: "Toji needs a newer system", exact: true }).waitFor()
     assert.equal(
       requests.some((path) => /\/assets\/App-/.test(path)),
       false,
@@ -526,7 +523,7 @@ test("Production Grid demo repeats the bundled sample without another PDF asset"
       if (new URL(request.url()).pathname.endsWith(".pdf")) requests.push(new URL(request.url()).pathname)
     })
     await page.goto(server.resolvedUrls.local[0])
-    const logo = page.getByRole("link", { name: "PDF Composer home", exact: true })
+    const logo = page.getByRole("link", { name: "Toji home", exact: true })
     for (let click = 0; click < 3; click++) await logo.click()
     const examples = page.getByRole("dialog", { name: "Explore the app", exact: true })
     assert.equal(await examples.getByRole("link").nth(1).getAttribute("href"), "?demo=grid")
@@ -611,7 +608,7 @@ test(
             await page.evaluate(() =>
               navigator.serviceWorker.dispatchEvent(new MessageEvent("message", { data: "update-blocked" })),
             )
-            await page.getByRole("alert").filter({ hasText: "Close other PDF Composer tabs" }).waitFor()
+            await page.getByRole("alert").filter({ hasText: "Close other Toji tabs" }).waitFor()
           }
           const header = await page.locator(".header-inner").boundingBox()
           const main = await page.locator("main").boundingBox()
@@ -787,7 +784,7 @@ test("Offline assets, scoped startup, and updates preserve a compatible workspac
       document.documentElement.style.fontSize = "100%"
       localStorage.setItem("toji:onboarding", "19")
     })
-    await installingPage.getByRole("link", { name: "PDF Composer home", exact: true }).press("Enter")
+    await installingPage.getByRole("link", { name: "Toji home", exact: true }).press("Enter")
     await installingPage.locator(".drop-zone").waitFor()
     await offline.waitFor()
     transient = true
@@ -803,12 +800,12 @@ test("Offline assets, scoped startup, and updates preserve a compatible workspac
     assert.equal(initialCaches.length, 1)
     assert.ok(initialCaches[0].startsWith("toji:"))
     assert.match(initialCaches[0], /\/composer\/:initial$/)
-    await installingPage.getByText("PDF Composer is ready for offline use", { exact: true }).waitFor()
+    await installingPage.getByText("Toji is ready for offline use", { exact: true }).waitFor()
     assert.equal(await offline.count(), 0)
     await installingPage.close()
     assert.equal(attempts, 2, "Installation recovers from a temporary asset download failure")
     transient = false
-    const installed = page.getByText("PDF Composer is ready for offline use", { exact: true })
+    const installed = page.getByText("Toji is ready for offline use", { exact: true })
     await installed.waitFor()
     await installed.click()
     assert.match(
@@ -838,7 +835,7 @@ test("Offline assets, scoped startup, and updates preserve a compatible workspac
     assert.equal(await demo.locator(".footnote > time").textContent(), buildId)
     assert.equal(await demo.locator(".status-input").textContent(), "dolor.pdf")
     assert.equal(await demo.locator(".composition-output .composition-totals strong").textContent(), "8 pages")
-    assert.equal(await demo.getByRole("dialog", { name: "Welcome to PDF Composer", exact: true }).count(), 0)
+    assert.equal(await demo.getByRole("dialog", { name: "Welcome to Toji", exact: true }).count(), 0)
     await demo.locator(".selection-panel").getByRole("tab", { name: "Style", exact: true }).click()
     await demo.getByRole("combobox", { name: "Style profile", exact: true }).selectOption("inkjet")
     await demo.waitForFunction(() => !document.querySelector(".composer[aria-busy=true], .composer [aria-busy=true]"))
@@ -938,7 +935,7 @@ test("Offline assets, scoped startup, and updates preserve a compatible workspac
     assert.equal(await update.isDisabled(), true)
     assert.equal(await outputCount(page).textContent(), "2 pages")
     assert.equal(await input.getByRole("textbox", { name: "Guide Color", exact: true }).inputValue(), "#884488")
-    await page.getByRole("link", { name: "PDF Composer home", exact: true }).click()
+    await page.getByRole("link", { name: "Toji home", exact: true }).click()
     await page.locator(".drop-zone").waitFor()
     await update.waitFor()
     assert.equal(await update.isEnabled(), true)
@@ -976,7 +973,7 @@ test("Offline assets, scoped startup, and updates preserve a compatible workspac
     const other = await context.newPage()
     await other.goto(url)
     await update.click()
-    await page.getByText("Close other PDF Composer tabs before updating", { exact: true }).waitFor()
+    await page.getByText("Close other Toji tabs before updating", { exact: true }).waitFor()
     assert.equal(await page.locator(".header-feedback > .feedback").count(), 1)
     assert.equal(await page.locator(".header-feedback .notice").count(), 0)
     await page.clock.fastForward(11000)
@@ -1073,12 +1070,14 @@ test("Offline assets, scoped startup, and updates preserve a compatible workspac
     await context.setOffline(true)
     await page.reload()
     assert.equal(
-      await page.getByRole("heading", { name: "Select pages and style prepared PDFs.", exact: true }).isVisible(),
+      await page
+        .getByRole("heading", { name: "Toji lets you select pages and style prepared PDFs", exact: true })
+        .isVisible(),
       true,
     )
     assert.deepEqual(
       await page.evaluate(async () =>
-        (await document.fonts.load('500 32px "EB Garamond"', "PDF Composer Select pages and style prepared PDFs.")).map(
+        (await document.fonts.load('500 32px "EB Garamond"', "Toji lets you select pages and style prepared PDFs")).map(
           (font) => font.status,
         ),
       ),
@@ -1114,7 +1113,7 @@ test("Public TOC examples open on a fresh static-host visit without a service wo
     assert.equal((await fetch(`${url}missing-entry`)).status, 404, "The static server has no application fallback")
     const landing = await browser.newPage({ serviceWorkers: "block" })
     await landing.goto(url)
-    const logo = landing.getByRole("link", { name: "PDF Composer home", exact: true })
+    const logo = landing.getByRole("link", { name: "Toji home", exact: true })
     for (let click = 0; click < 3; click++) await logo.click()
     const examples = landing.getByRole("dialog", { name: "Explore the app", exact: true })
     await examples.waitFor()

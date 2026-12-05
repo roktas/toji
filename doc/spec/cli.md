@@ -1,4 +1,4 @@
-# Toji CLI contract
+# `toji` command contract
 
 `toji` is the batch interface for PDF operations and native SVG production. This document owns command syntax, request
 files, diagnostics, cancellation, and output installation. The [PDF contract](pdf.md) owns the file format. The

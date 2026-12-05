@@ -468,7 +468,7 @@ test(
       assert.equal(await status.count(), 0)
       assert.match(
         await page.locator(".header-feedback .feedback[data-kind=error]").textContent(),
-        /PDF Composer cannot read this PDF/,
+        /Toji cannot read this PDF/,
       )
       assert.equal(await outputCount(page).textContent(), "2 pages")
       assert.equal(await page.locator(".header-feedback .feedback[data-kind=error]").count(), 1)
@@ -749,7 +749,7 @@ test("Opening, editing, and Download preserve arranged pages and accepted styles
       warnings.push(dialog.type())
       await dialog.dismiss()
     })
-    await page.getByRole("link", { name: "PDF Composer home", exact: true }).click()
+    await page.getByRole("link", { name: "Toji home", exact: true }).click()
     await page.locator(".drop-zone").waitFor()
     assert.deepEqual(warnings, [], "Downloaded choices return Home without an unsaved warning")
   } finally {

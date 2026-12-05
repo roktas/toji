@@ -1,7 +1,7 @@
 # Toji specification
 
-Toji composes PDF pages and changes declared paint without the source drawing. PDF Composer is its local web consumer.
-The CLI provides batch operations. Both use the same library contract.
+Toji composes PDF pages and changes declared paint without the source drawing. In the browser, Toji works with local
+files. The `toji` command provides batch operations. Both use the same library contract.
 
 Read this document for the design boundaries. Then read the owner of the affected behavior:
 
@@ -70,9 +70,9 @@ Native and WASM can serialize different bytes, but their content, choices, geome
 Structured errors retain their codes and locations across adapters. Hosts own cancellation and installation; they
 preserve Inputs and publish only completed results.
 
-PDF Composer processes documents on the device. PDF bytes and document-derived values never enter uploads or the offline
-cache. The [web contract](spec/web.md#processing-boundaries) defines worker recovery, resource release, and asset
-updates.
+Toji processes documents on the device. In the browser, PDF bytes and document-derived values never enter uploads or the
+offline cache. The [web contract](spec/web.md#processing-boundaries) defines worker recovery, resource release, and
+asset updates.
 
 ## Versions and evidence
 

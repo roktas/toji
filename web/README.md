@@ -1,7 +1,7 @@
-# PDF Composer
+# Toji
 
-[Open PDF Composer](https://toji.alef.tr/) to arrange pages from local PDFs. Choose pages, change their order, repeat
-them, or insert blanks. A prepared PDF also exposes editable styles. Your PDFs stay on your device.
+[Open Toji](https://toji.alef.tr/) to arrange pages from local PDFs. Choose pages, change their order, repeat them, or
+insert blanks. A prepared PDF also exposes editable styles. Your PDFs stay on your device.
 
 The offline-ready notice tells you when the browser has saved the application files. You can work offline after this
 notice. You can also add a Home Screen icon.
@@ -17,8 +17,8 @@ full-size player and its WebP, WebM, and MP4 formats. See the [capture guide](..
 screencasts.
 
 Use **Export recipe** in the Output header to save page arrangements and style choices as JSON. Open that Recipe later
-with its Input PDFs or replay it with the [CLI](../cli/README.md). If an Input changes, PDF Composer assesses the
-difference and can offer an updated Recipe. A Recipe export saves the choices. Use **Download** to save the PDF.
+with its Input PDFs or replay it with [`toji`](../cli/README.md). If an Input changes, Toji assesses the difference and
+can offer an updated Recipe. A Recipe export saves the choices. Use **Download** to save the PDF.
 
 The [workspace contract](../doc/spec/web.md) defines behavior and terms. The [GUI contract](../doc/spec/gui.md) defines
 layout and interaction requirements.

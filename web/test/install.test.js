@@ -1,6 +1,7 @@
 // Checks optional installation guidance, startup sequencing, and browser install outcomes.
 
 import { launch } from "./browsers.js"
+import { fixture } from "./browser.js"
 import assert from "node:assert/strict"
 import test from "node:test"
 import { serve } from "./server.ts"
@@ -12,67 +13,96 @@ test("Installation guidance stays optional and independent of the product tour",
 
   try {
     browser = await launch(chromium, { channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
+    const base = server.resolvedUrls.local[0]
+    const pdf = { name: "Installation guidance.pdf", mimeType: "application/pdf", buffer: fixture() }
     for (const colorScheme of ["light", "dark"]) {
       const context = await browser.newContext({ ...devices["iPhone 13"], colorScheme, reducedMotion: "reduce" })
       try {
         const page = await context.newPage()
-        await page.goto(`${server.resolvedUrls.local[0]}?demo=empty`)
+        await page.goto(base)
+        const tip = page.getByRole("button", { name: "Install Toji", exact: true })
+        const details = page.getByRole("region", { name: "Install Toji", exact: true })
         const installation = page.getByRole("dialog", { name: "Install application", exact: true })
-        const welcome = page.getByRole("dialog", { name: "Welcome to PDF Composer", exact: true })
-        await installation.waitFor()
-        await page.locator(".composer").waitFor()
-        assert.equal(await welcome.isVisible(), false)
-        assert.equal(await installation.getByRole("button", { name: "Install application", exact: true }).count(), 0)
-
-        const alignment = await installation.evaluate((element) => {
-          const title = element.querySelector("h2").getBoundingClientRect()
-          const icon = element.querySelector(".icon-button svg").getBoundingClientRect()
-          return {
-            offset: Math.abs(title.y + title.height / 2 - icon.y - icon.height / 2),
-            fits: element.scrollWidth <= element.clientWidth,
+        const welcome = page.getByRole("dialog", { name: "Welcome to Toji", exact: true })
+        await tip.waitFor()
+        assert.equal(await page.getByRole("dialog").count(), 0)
+        assert.equal(await details.isVisible(), false)
+        assert.equal(await page.evaluate(() => localStorage.getItem("toji:installation")), null)
+        for (const width of [390, 430, 768, 1440, 320]) {
+          await page.setViewportSize({ width, height: 900 })
+          for (const text of ["100%", "200%"]) {
+            await page.evaluate((value) => (document.documentElement.style.fontSize = value), text)
+            assert.ok(
+              await tip.evaluate((element, viewportWidth) => {
+                const header = element.closest(".header-inner")
+                const frame = header.getBoundingClientRect()
+                const group = element.parentElement.getBoundingClientRect()
+                const box = element.getBoundingClientRect()
+                const center = box.y + box.height / 2
+                const dismiss = element.parentElement
+                  .querySelector('[aria-label="Dismiss installation tip"]')
+                  .getBoundingClientRect()
+                const sides = [...header.querySelectorAll(":scope > .brand, :scope > .header-actions")].map((side) =>
+                  side.getBoundingClientRect(),
+                )
+                return (
+                  box.width >= 44 &&
+                  box.height >= 44 &&
+                  dismiss.width >= 44 &&
+                  dismiss.height >= 44 &&
+                  group.left >= frame.left &&
+                  group.right <= frame.right &&
+                  dismiss.right <= group.right + 1 &&
+                  box.right <= dismiss.left &&
+                  element.scrollWidth <= element.clientWidth &&
+                  document.documentElement.scrollWidth <= innerWidth &&
+                  Math.abs(dismiss.y + dismiss.height / 2 - center) < 1 &&
+                  sides.every(
+                    (side) => side.right <= group.left || side.left >= group.right || side.bottom <= group.top,
+                  ) &&
+                  (viewportWidth !== 1440 || Math.abs(group.x + group.width / 2 - frame.x - frame.width / 2) < 1)
+                )
+              }, width),
+              `${width}px at ${text}: the tip fits in the header`,
+            )
           }
-        })
-        assert.ok(alignment.offset < 1 && alignment.fits)
-        await page.setViewportSize({ width: 320, height: 667 })
-        await page.evaluate(() => {
-          document.documentElement.style.fontSize = "200%"
-          document.body.style.fontFamily = '"DejaVu Sans", sans-serif'
-        })
-        assert.equal(await installation.evaluate((element) => element.scrollWidth <= element.clientWidth), true)
-        const continuation = await installation
-          .getByRole("button", { name: "Use browser", exact: true })
-          .evaluate((button) => {
-            const text = document.createRange()
-            text.selectNodeContents(button)
-            return { lines: text.getClientRects().length, fits: button.scrollWidth <= button.clientWidth + 1 }
-          })
-        assert.ok(continuation.lines === 1 && continuation.fits, JSON.stringify(continuation))
-
-        if (colorScheme === "dark") {
-          await installation.evaluate((element) => element.removeAttribute("closedby"))
-          await page.touchscreen.tap(2, 100)
-        } else await installation.getByRole("button", { name: "Use browser", exact: true }).click()
-        const notice = page.locator(".header-feedback").getByText("Install in Settings", { exact: true })
+        }
+        if (colorScheme === "light") await tip.press("Enter")
+        else await tip.tap()
+        await details.waitFor()
+        assert.match(await details.innerText(), /choose Install application in Settings/)
+        assert.equal(await page.evaluate(() => localStorage.getItem("toji:installation")), "seen")
         assert.ok(
-          await notice.evaluate((element) => {
-            const frame = element.closest(".header-feedback").getBoundingClientRect()
-            const range = document.createRange()
-            range.selectNodeContents(element)
-            const text = range.getBoundingClientRect()
+          await details.evaluate((element) => {
+            const box = element.getBoundingClientRect()
+            const header = element.closest("header").getBoundingClientRect()
             return (
-              text.left >= frame.left &&
-              text.right <= frame.right &&
-              text.top >= frame.top &&
-              text.bottom <= frame.bottom
+              box.left >= 0 &&
+              box.right <= innerWidth &&
+              box.top >= header.bottom &&
+              box.bottom <= innerHeight &&
+              element.scrollWidth <= element.clientWidth
             )
           }),
-          "The installation reminder fits the header at 320 px and 200% text",
         )
+        if (colorScheme === "light") await page.keyboard.press("Escape")
+        else await details.getByRole("button", { name: "Close details", exact: true }).tap()
+        await tip.waitFor({ state: "hidden" })
+        assert.equal(await details.isVisible(), false)
+        const settingsButton = page.getByRole("button", { name: "Settings", exact: true })
+        if (colorScheme === "light")
+          assert.ok(await settingsButton.evaluate((element) => element === document.activeElement))
+
+        const picker = page.getByLabel("Open PDF", { exact: true })
+        await picker.focus()
+        const chooser = page.waitForEvent("filechooser")
+        await picker.press("Enter")
+        await (await chooser).setFiles(pdf)
         await welcome.waitFor()
-        assert.equal(await installation.isVisible(), false)
         assert.equal(await page.evaluate(() => localStorage.getItem("toji:onboarding")), null)
         await welcome.getByRole("button", { name: "Skip", exact: true }).click()
         await page.reload()
+        await picker.setInputFiles(pdf)
         await page.locator(".composer").waitFor()
         assert.equal(await installation.isVisible(), false)
         assert.equal(await welcome.isVisible(), false)
@@ -84,7 +114,6 @@ test("Installation guidance stays optional and independent of the product tour",
         await page.keyboard.press("Escape")
         await help.waitFor({ state: "hidden" })
         assert.equal(await helpButton.evaluate((element) => element === document.activeElement), true)
-        const settingsButton = page.getByRole("button", { name: "Settings", exact: true })
         const settings = page.getByRole("dialog", { name: "Settings", exact: true })
         await settingsButton.click()
         assert.ok(
@@ -98,17 +127,24 @@ test("Installation guidance stays optional and independent of the product tour",
         await settings.getByRole("button", { name: "Install application", exact: true }).click()
         await installation.waitFor()
         assert.match(await installation.textContent(), /Add to Home Screen/)
+        assert.ok(
+          await installation.evaluate((element) => {
+            const title = element.querySelector("h2").getBoundingClientRect()
+            const icon = element.querySelector(".icon-button svg").getBoundingClientRect()
+            return (
+              Math.abs(title.y + title.height / 2 - icon.y - icon.height / 2) < 1 &&
+              element.scrollWidth <= element.clientWidth
+            )
+          }),
+        )
         assert.equal(await page.locator("dialog[open]").count(), 1)
         await page.keyboard.press("Escape")
         await installation.waitFor({ state: "hidden" })
         assert.equal(await settingsButton.evaluate((element) => element === document.activeElement), true)
         assert.equal(await page.evaluate(() => localStorage.getItem("toji:onboarding")), "19")
-        await page.goto(server.resolvedUrls.local[0])
-        assert.equal(
-          await installation.isVisible(),
-          false,
-          "Skipping the first recommendation suppresses later startup prompts",
-        )
+        await page.goto(base)
+        await picker.waitFor({ state: "attached" })
+        assert.equal(await tip.isVisible(), false, "Later visits skip a viewed installation tip")
         await helpButton.click()
         assert.equal(
           await help
@@ -149,13 +185,21 @@ test("Installation guidance stays optional and independent of the product tour",
             }
           }
         }, storage)
-        await page.goto(`${server.resolvedUrls.local[0]}?demo=empty`)
+        await page.goto(base)
         const installation = page.getByRole("dialog", { name: "Install application", exact: true })
-        const welcome = page.getByRole("dialog", { name: "Welcome to PDF Composer", exact: true })
+        const welcome = page.getByRole("dialog", { name: "Welcome to Toji", exact: true })
+        const picker = page.getByLabel("Open PDF", { exact: true })
+        await picker.waitFor({ state: "attached" })
+        const tip = page.getByRole("button", { name: "Install Toji", exact: true })
         if (storage === "unavailable") {
-          await installation.waitFor()
-          await installation.getByRole("button", { name: "Close installation help", exact: true }).click()
-        }
+          await tip.tap()
+          await page
+            .getByRole("region", { name: "Install Toji", exact: true })
+            .getByRole("button", { name: "Close details", exact: true })
+            .tap()
+          await tip.waitFor({ state: "hidden" })
+        } else assert.equal(await tip.isVisible(), false)
+        await picker.setInputFiles(pdf)
         await welcome.waitFor()
         assert.equal(await installation.isVisible(), false)
         await welcome.getByRole("button", { name: "Skip", exact: true }).click()
@@ -168,6 +212,13 @@ test("Installation guidance stays optional and independent of the product tour",
           await installation.waitFor()
           assert.match(await installation.textContent(), /running in its own app window/)
           await installation.getByRole("button", { name: "Close", exact: true }).click()
+        } else {
+          await page.setViewportSize({ width: 1440, height: 900 })
+          const timeOrigin = await page.evaluate(() => performance.timeOrigin)
+          await page.getByRole("link", { name: "Toji home", exact: true }).click()
+          await page.getByRole("region", { name: "Open a local PDF", exact: true }).waitFor()
+          assert.equal(await page.evaluate(() => performance.timeOrigin), timeOrigin)
+          assert.equal(await tip.isVisible(), false, "Returning home keeps the tip dismissed without storage")
         }
       } finally {
         await context.close()
@@ -176,7 +227,35 @@ test("Installation guidance stays optional and independent of the product tour",
     const context = await browser.newContext({ reducedMotion: "reduce" })
     try {
       const page = await context.newPage()
-      await page.goto(`${server.resolvedUrls.local[0]}?demo=single`)
+      await page.goto(base)
+      await page.getByLabel("Open PDF", { exact: true }).waitFor({ state: "attached" })
+      assert.equal(
+        await page.getByRole("button", { name: "Install Toji", exact: true }).isVisible(),
+        false,
+        "Desktop startup stays quiet",
+      )
+      await page.goto(`${base}?reset`)
+      const tip = page.getByRole("button", { name: "Install Toji", exact: true })
+      await page.getByRole("button", { name: "Dismiss installation tip", exact: true }).press("Enter")
+      await tip.waitFor({ state: "hidden" })
+      assert.equal(await page.getByRole("region", { name: "Install Toji", exact: true }).isVisible(), false)
+      assert.equal(await page.evaluate(() => localStorage.getItem("toji:installation")), "seen")
+      assert.ok(
+        await page
+          .getByRole("button", { name: "Settings", exact: true })
+          .evaluate((element) => element === document.activeElement),
+      )
+      const viewport = page.viewportSize()
+      await page.setViewportSize({ ...viewport, width: 330 })
+      await page.goto(`${base}?reset`)
+      const dismiss = page.getByRole("button", { name: "Dismiss installation tip", exact: true })
+      await dismiss.waitFor()
+      const bounds = await dismiss.boundingBox()
+      await dismiss.click({ position: { x: bounds.width - 1, y: bounds.height / 2 } })
+      await tip.waitFor({ state: "hidden" })
+      assert.equal(await page.getByRole("dialog", { name: "Help", exact: true }).isVisible(), false)
+      await page.setViewportSize(viewport)
+      await page.goto(`${base}?demo=single`)
       const icons = await page.evaluate(async () => {
         const manifest = await (await fetch("manifest.webmanifest")).json()
         const asset = manifest.icons.find((item) => item.purpose.split(" ").includes("maskable"))

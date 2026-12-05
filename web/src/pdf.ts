@@ -484,7 +484,7 @@ export async function verifyPDF(pdf: PDFDocumentProxy): Promise<Size> {
 }
 
 export async function inspectPDF(pdf: PDFDocumentProxy, cancelled: () => boolean) {
-  if (pdf.numPages > maxPages) throw new Error(`PDF Composer supports up to ${maxPages} pages.`)
+  if (pdf.numPages > maxPages) throw new Error(`Toji supports up to ${maxPages} pages.`)
   const first = await verifyPDF(pdf)
   if (cancelled()) return
   const sizes: Size[] = [first]

@@ -53,12 +53,11 @@
   }}
 >
   <div class="welcome">
-    <p class="brand-title"><span>PDF</span> Composer</p>
     <h1>
-      <span class="expanded">Select pages and style</span><span class="compact">Select &amp; style</span>
+      <span class="brand-title">Toji</span> lets you select pages and style
       <a href="https://github.com/roktas/toji/blob/HEAD/doc/spec/pdf.md#prepared-pdfs" title="About prepared PDFs"
         >prepared</a
-      > PDFs.
+      > PDFs
     </h1>
     <p>Select and repeat PDF pages. Style prepared PDFs for your printer.</p>
     <div class="buttons">

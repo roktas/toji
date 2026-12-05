@@ -1,4 +1,4 @@
-# CLI
+# `toji`
 
 `toji` reads, styles, and combines PDFs. It also prepares editable PDFs from SVG. PDF commands write to a destination
 you specify and leave existing files intact. Processing commands report results as JSON.

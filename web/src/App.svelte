@@ -1,5 +1,10 @@
 <!-- Coordinates Input opening, workspace choices, and preview owners. -->
 
+<script module lang="ts">
+  // Returning Home remounts App within the same document.
+  let installationTipSeen = false
+</script>
+
 <script lang="ts">
   import { onDestroy, onMount, tick } from "svelte"
   import { SvelteSet } from "svelte/reactivity"
@@ -50,9 +55,11 @@
   import FilePicker from "./FilePicker.svelte"
   import InputPicker from "./InputPicker.svelte"
   import Masthead from "./Masthead.svelte"
+  import { isAppleTouch } from "./platform.ts"
 
   let { home }: { home: () => Promise<void> } = $props()
   const query = new URLSearchParams(location.search)
+  const reset = query.has("reset")
   const initial = initialViews(query)
   const probe = import.meta.env.DEV && query.has("geometry")
   const demo = query.get("demo") ?? (probe ? "grid" : null)
@@ -81,6 +88,7 @@
   let matching = $state(false)
   let recipeStatus = $state("")
   let demoLoading = $state(false)
+  let installationTip = $state(false)
   let alignment = $state.raw<Alignment>()
   let composer = $state<ReturnType<typeof Composer>>(null!)
   let composerModule: Promise<typeof import("./Composer.svelte")> | undefined
@@ -410,18 +418,40 @@
       } else if (event instanceof MouseEvent && !inputMenu.contains(event.target as Node)) inputMenu.open = false
     }
   }
+  function markInstallationTipSeen() {
+    installationTipSeen = true
+    try {
+      localStorage.setItem("toji:installation", "seen")
+    } catch {
+      /* Closing the tip still hides it for this visit. */
+    }
+  }
   onMount(() => {
-    const url = new URL(location.href)
-    if (url.searchParams.has("reset")) {
+    if (reset) {
+      installationTipSeen = false
       try {
         localStorage.removeItem("toji:onboarding")
+        localStorage.removeItem("toji:installation")
       } catch {
-        /* Help shows the welcome when storage is unavailable. */
+        /* Onboarding can still run when storage is unavailable. */
       }
+      const url = new URL(location.href)
       url.searchParams.delete("reset")
       history.replaceState(history.state, "", url)
     }
-    if (demo === null) return
+    if (demo === null) {
+      const standalone =
+        matchMedia("(display-mode: standalone)").matches ||
+        (navigator as Navigator & { standalone?: boolean }).standalone === true
+      if (!installationTipSeen && !standalone && (isAppleTouch() || (import.meta.env.DEV && reset))) {
+        try {
+          installationTip = reset || localStorage.getItem("toji:installation") !== "seen"
+        } catch {
+          installationTip = true
+        }
+      }
+      return
+    }
     if (demo === "") {
       examples.show()
       return
@@ -537,6 +567,7 @@
   {downloadError}
   {demoLoading}
   {landing}
+  bind:installationTip
   {unsaved}
   hasInput={!!active && !!composer}
   hasOutput={!!output.pages.length}
@@ -545,14 +576,13 @@
   {hasProfiles}
   onboarding={(demo === null || demo === "empty") && !loading}
   views={() => composer?.views() ?? { input: "grid", output: "grid" }}
-  {firstAction}
-  {notify}
   {cancelOpen}
   cancelExport={() => exporter.cancel()}
   cancelStyle={() => processingSource?.preview.cancel()}
   retry={schedule}
   {home}
   showExamples={() => examples.show()}
+  onInstallationTipSeen={markInstallationTipSeen}
   onTourChange={(step) => {
     tour = step
   }}

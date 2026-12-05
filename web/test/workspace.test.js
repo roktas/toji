@@ -146,7 +146,7 @@ test("Help stays available across pointer types and tours retain visible focus",
     for (const hasTouch of [false, true]) {
       const page = await browser.newPage({ hasTouch, reducedMotion: "reduce" })
       await page.goto(`${server.resolvedUrls.local[0]}?demo=empty`)
-      const welcome = page.getByRole("dialog", { name: "Welcome to PDF Composer", exact: true })
+      const welcome = page.getByRole("dialog", { name: "Welcome to Toji", exact: true })
       await welcome.getByRole("button", { name: "Take a tour", exact: true }).click()
       const tour = page.getByRole("dialog", { name: "Product tour", exact: true })
       for (const step of ["input-grid", "input-list", "input-page"]) {
@@ -690,6 +690,7 @@ test("Onboarding reset is consumed once and preserves other preferences", { time
     await page.goto(url)
     await page.evaluate(() => {
       localStorage.setItem("toji:onboarding", "19")
+      localStorage.setItem("toji:installation", "seen")
       localStorage.setItem("toji:theme", "dark")
     })
     const open = async () => {
@@ -702,15 +703,26 @@ test("Onboarding reset is consumed once and preserves other preferences", { time
       })
     }
     await page.goto(`${url}?reset&keep=1#practice`)
-    await page.getByRole("heading", { name: "Select pages and style prepared PDFs.", exact: true }).waitFor()
+    await page
+      .getByRole("heading", { name: "Toji lets you select pages and style prepared PDFs", exact: true })
+      .waitFor()
     assert.equal(new URL(page.url()).search, "?keep=1")
     assert.equal(new URL(page.url()).hash, "#practice")
     assert.deepEqual(
-      await page.evaluate(() => [localStorage.getItem("toji:onboarding"), localStorage.getItem("toji:theme")]),
-      [null, "dark"],
+      await page.evaluate(() => [
+        localStorage.getItem("toji:onboarding"),
+        localStorage.getItem("toji:installation"),
+        localStorage.getItem("toji:theme"),
+      ]),
+      [null, null, "dark"],
     )
+    const tip = page.getByRole("button", { name: "Install Toji", exact: true })
+    await tip.click()
+    await page.getByRole("region", { name: "Install Toji", exact: true }).waitFor()
+    await page.keyboard.press("Escape")
+    await tip.waitFor({ state: "hidden" })
     await open()
-    const welcome = page.getByRole("dialog", { name: "Welcome to PDF Composer", exact: true })
+    const welcome = page.getByRole("dialog", { name: "Welcome to Toji", exact: true })
     await welcome.waitFor()
     await welcome.getByRole("button", { name: "Skip", exact: true }).click()
     await page.reload()
@@ -734,7 +746,7 @@ test("Tours reveal their targets and restore pane views, preparation, and focus"
     page.on("pageerror", recordError)
     await page.setViewportSize({ width: 1440, height: 1100 })
     await page.emulateMedia({ reducedMotion: "reduce" })
-    const welcome = page.getByRole("dialog", { name: "Welcome to PDF Composer", exact: true })
+    const welcome = page.getByRole("dialog", { name: "Welcome to Toji", exact: true })
     const tour = page.getByRole("dialog", { name: "Product tour", exact: true })
     const help = page.getByRole("button", { name: "Help", exact: true })
     const startTour = async () => {
@@ -755,7 +767,9 @@ test("Tours reveal their targets and restore pane views, preparation, and focus"
       "output-page",
       "download",
     ]
-    await page.getByRole("heading", { name: "Select pages and style prepared PDFs.", exact: true }).waitFor()
+    await page
+      .getByRole("heading", { name: "Toji lets you select pages and style prepared PDFs", exact: true })
+      .waitFor()
     assert.ok(!(await welcome.isVisible()), "Onboarding waits for a successfully opened PDF")
     assert.ok(
       (await page.locator(".header-note").getAttribute("title")) === "Processed on your device. No uploads.",
@@ -1173,7 +1187,7 @@ test(
       const notice = page.locator(".header-feedback [role=status]").filter({ hasText: instruction })
       const instructionText = notice
       const flight = page.locator(".page-flight:popover-open")
-      const hintWelcome = page.getByRole("dialog", { name: "Welcome to PDF Composer", exact: true })
+      const hintWelcome = page.getByRole("dialog", { name: "Welcome to Toji", exact: true })
       const hintTour = page.getByRole("dialog", { name: "Product tour", exact: true })
       await hintWelcome.waitFor()
       assert.equal(await notice.count(), 0)

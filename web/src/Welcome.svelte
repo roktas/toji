@@ -231,7 +231,7 @@
   }}
 >
   <div class="dialog-heading">
-    <h2 id={`${id}-welcome-title`}>Welcome to PDF Composer</h2>
+    <h2 id={`${id}-welcome-title`}>Welcome to Toji</h2>
     <button class="icon-button" aria-label="Close welcome" onclick={close}><Icon name="close" /></button>
   </div>
   <p>Make a PDF with the pages and styles you need.</p>

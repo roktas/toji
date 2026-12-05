@@ -260,13 +260,13 @@ test("Screencasts open from static paths with native playback", { timeout: 12000
       await page.keyboard.press("Tab")
       assert.equal(
         await page
-          .getByRole("link", { name: "PDF Composer home", exact: true })
+          .getByRole("link", { name: "Toji home", exact: true })
           .evaluate((link) => link.matches(":focus-visible")),
         true,
       )
       assert.equal(
         await page
-          .getByRole("link", { name: "PDF Composer home", exact: true })
+          .getByRole("link", { name: "Toji home", exact: true })
           .evaluate((link) => getComputedStyle(link).outlineWidth),
         "1px",
         "Screencasts retain the shared keyboard focus contour",

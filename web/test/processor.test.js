@@ -780,7 +780,7 @@ test("Processor recovers from uncaught worker error and messageerror events", { 
       [...fixture({ prepared: false, count: 2 })],
     )
     assert.deepEqual(result.errors, [
-      "PDF processing failed. Reload PDF Composer and try again.",
+      "PDF processing failed. Reload Toji and try again.",
       "PDF processing returned an unreadable result. Try the action again.",
     ])
     assert.equal(result.pageCount, 2)

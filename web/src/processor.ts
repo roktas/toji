@@ -6,14 +6,13 @@ import type { Scalar } from "./styles.ts"
 import type { Recipe, Resolution } from "./recipe.ts"
 
 const messages: Record<string, string> = {
-  "pdf-syntax": "PDF Composer cannot read this PDF. Try an unprotected copy that opens in a PDF viewer.",
+  "pdf-syntax": "Toji cannot read this PDF. Try an unprotected copy that opens in a PDF viewer.",
   "missing-contract": "This PDF has no editable styles. Choose a PDF prepared for styling.",
   "unsupported-version":
-    "This PDF uses a style format that PDF Composer does not support. Update PDF Composer or ask its creator for a compatible PDF.",
-  "unsupported-context":
-    "This PDF contains features that PDF Composer does not support. Ask its creator for a supported PDF.",
+    "This PDF uses a style format that Toji does not support. Update Toji or ask its creator for a compatible PDF.",
+  "unsupported-context": "This PDF contains features that Toji does not support. Ask its creator for a supported PDF.",
   "invalid-contract":
-    "The style information in this PDF is invalid or incompatible with PDF Composer. Ask its creator to prepare it again with the current Toji format.",
+    "The style information in this PDF is invalid or incompatible with Toji. Ask its creator to prepare it again with the current Toji format.",
   "invalid-request": "The page or style choices are invalid. Review your choices and try again.",
   "limit-exceeded": "This PDF or Output exceeds the processing limits. Try a smaller PDF or fewer Output pages.",
 }
@@ -138,7 +137,7 @@ export class Processor {
       })
       this.worker.addEventListener("error", (event) => {
         event.preventDefault()
-        this.stop(new Error("PDF processing failed. Reload PDF Composer and try again."))
+        this.stop(new Error("PDF processing failed. Reload Toji and try again."))
       })
       this.worker.addEventListener("messageerror", () =>
         this.stop(new Error("PDF processing returned an unreadable result. Try the action again.")),

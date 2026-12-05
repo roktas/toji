@@ -129,7 +129,7 @@ test(
   },
 )
 
-test("Landing compact headings fit phones and tablets and logos follow theme changes and reloads", async () => {
+test("The landing heading fits phones and tablets and logos follow theme changes and reloads", async () => {
   const server = await serve()
   let browser
   try {
@@ -138,8 +138,13 @@ test("Landing compact headings fit phones and tablets and logos follow theme cha
     await page.goto(server.resolvedUrls.local[0])
     await page.evaluate(() => document.fonts.ready)
     assert.equal(await page.title(), "Toji")
-    assert.equal(await page.locator(".brand-title").innerText(), "PDF Composer")
-    const heading = page.getByRole("heading", { level: 1 })
+    assert.equal(await page.locator(".brand-title").innerText(), "Toji")
+    const heading = page.getByRole("heading", {
+      name: "Toji lets you select pages and style prepared PDFs",
+      level: 1,
+      exact: true,
+    })
+    await heading.waitFor()
     const copy = page.getByText("Select and repeat PDF pages. Style prepared PDFs for your printer.", { exact: true })
     for (const [width, height] of [
       [320, 568],
@@ -154,19 +159,10 @@ test("Landing compact headings fit phones and tablets and logos follow theme cha
       [640, 960],
     ]) {
       await page.setViewportSize({ width, height })
-      assert.equal(await heading.innerText(), "Select & style prepared PDFs.")
       assert.equal(await copy.isVisible(), true)
       for (const text of ["100%", "200%"]) {
         await page.evaluate((value) => (document.documentElement.style.fontSize = value), text)
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-        if (text === "100%")
-          assert.ok(
-            await heading.evaluate(
-              (element) =>
-                Math.abs(element.getBoundingClientRect().height - parseFloat(getComputedStyle(element).lineHeight)) < 1,
-            ),
-            `${width}px: the phone heading fits one line`,
-          )
         const layout = await page.evaluate(() => {
           const mark = document.querySelector(".hero-mark").getBoundingClientRect()
           const product = document.querySelector(".brand-title")
@@ -179,7 +175,7 @@ test("Landing compact headings fit phones and tablets and logos follow theme cha
           const guide = area.querySelector(".landing-help").getBoundingClientRect()
           return {
             mark: mark.width,
-            gap: product.getBoundingClientRect().y - mark.bottom,
+            gap: purpose.getBoundingClientRect().y - mark.bottom,
             inset: mark.y - frame.y,
             left: frame.x,
             right: document.querySelector("#app").getBoundingClientRect().right - frame.right,
@@ -212,7 +208,7 @@ test("Landing compact headings fit phones and tablets and logos follow theme cha
           if (width === 428 && text === "100%")
             assert.ok(layout.actionInset >= 20, "iPhone 12 Pro Max buttons clear the frame edges")
           assert.ok(layout.guideGap >= 24, `${width}px: the screencast guide clears the buttons`)
-          assert.ok(layout.gap >= 28, `${width}px: more space separates the logo and product name`)
+          assert.ok(layout.gap >= 28, `${width}px: more space separates the logo and heading`)
           if (text === "100%") {
             assert.ok(layout.mark >= 190, `${width}px: small phones use a larger logo`)
             assert.ok(Math.abs(layout.inset - 25) < 1, `${width}px: more space precedes the logo`)
@@ -238,14 +234,6 @@ test("Landing compact headings fit phones and tablets and logos follow theme cha
       [1194, 834],
     ]) {
       await page.setViewportSize({ width, height })
-      assert.equal(await heading.innerText(), "Select & style prepared PDFs.")
-      assert.ok(
-        await heading.evaluate(
-          (element) =>
-            Math.abs(element.getBoundingClientRect().height - parseFloat(getComputedStyle(element).lineHeight)) < 1,
-        ),
-        `${width}px: the tablet heading fits one line`,
-      )
       const layout = await page.evaluate(() => {
         const area = document.querySelector(".drop-zone").getBoundingClientRect()
         const header = document.querySelector(".header-inner").getBoundingClientRect()
@@ -265,7 +253,6 @@ test("Landing compact headings fit phones and tablets and logos follow theme cha
       )
     }
     await page.setViewportSize({ width: 1440, height: 1100 })
-    assert.equal(await heading.innerText(), "Select pages and style prepared PDFs.")
     assert.equal(await copy.isVisible(), true)
 
     for (const colorScheme of ["light", "dark"]) {
@@ -275,9 +262,11 @@ test("Landing compact headings fit phones and tablets and logos follow theme cha
         for (const text of ["100%", "200%"]) {
           await page.evaluate((value) => (document.documentElement.style.fontSize = value), text)
           const typography = await page.locator(".welcome").evaluate((element) => {
-            const product = getComputedStyle(element.querySelector(".brand-title"))
-            const purpose = getComputedStyle(element.querySelector("h1"))
-            const paragraph = element.querySelector("p:not(.brand-title)")
+            const brand = element.querySelector(".brand-title")
+            const title = element.querySelector("h1")
+            const product = getComputedStyle(brand)
+            const purpose = getComputedStyle(title)
+            const paragraph = element.querySelector("p")
             const context = document.createElement("canvas").getContext("2d")
             const luminance = (color) => {
               context.fillStyle = color
@@ -294,18 +283,25 @@ test("Landing compact headings fit phones and tablets and logos follow theme cha
               return (Math.max(paper, foreground) + 0.05) / (Math.min(paper, foreground) + 0.05)
             }
             const range = document.createRange()
+            range.selectNodeContents(title.lastChild)
+            const lastWord = range.getBoundingClientRect()
+            const name = brand.getBoundingClientRect()
             range.selectNodeContents(paragraph)
             return {
               product: parseFloat(product.fontSize),
+              productCaps: product.fontVariantCaps,
               heading: parseFloat(purpose.fontSize),
               productContrast: contrast(product.color),
               headingContrast: contrast(purpose.color),
               copyContrast: contrast(getComputedStyle(paragraph).color),
               lines: range.getClientRects().length,
+              headingFitsOneLine: lastWord.left > name.right && lastWord.top < name.bottom,
               fits: document.documentElement.scrollWidth <= innerWidth,
             }
           })
           assert.ok(typography.product >= (text === "100%" ? 24 : 48), "The product name retains a readable minimum")
+          assert.equal(typography.productCaps, "small-caps")
+          assert.ok(typography.product > typography.heading, "The product name is larger than the purpose heading")
           assert.ok(typography.headingContrast >= 7, "The purpose heading retains strong contrast")
           assert.ok(
             typography.headingContrast < typography.productContrast,
@@ -317,7 +313,7 @@ test("Landing compact headings fit phones and tablets and logos follow theme cha
           )
           assert.equal(typography.fits, true, `${width}px: landing text stays within the viewport at ${text}`)
           if (width === 1475 && text === "100%") {
-            assert.ok(typography.product >= 0.9 * typography.heading, "The desktop product name retains its prominence")
+            assert.ok(typography.headingFitsOneLine, "The landing heading fits one line on a wide desktop")
             assert.equal(typography.lines, 1, "Wide desktop supporting copy fits one line")
           }
         }
@@ -448,7 +444,7 @@ test("Logo clicks choose Home, animation, or examples and retain landing paralla
     await mark.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)))
     for (const theme of ["light", "dark"]) {
       await page.evaluate((value) => (document.documentElement.dataset.theme = value), theme)
-      const replay = page.getByRole("link", { name: "PDF Composer home", exact: true })
+      const replay = page.getByRole("link", { name: "Toji home", exact: true })
       const started = await page.evaluate(() => performance.timeOrigin)
       await replay.click()
       await page.waitForFunction(
@@ -490,7 +486,7 @@ test("Logo clicks choose Home, animation, or examples and retain landing paralla
     await corner()
     await page.emulateMedia({ reducedMotion: "reduce" })
     assert.equal(await logo.evaluate((element) => getComputedStyle(element).transform), "none")
-    await page.getByRole("link", { name: "PDF Composer home", exact: true }).dblclick()
+    await page.getByRole("link", { name: "Toji home", exact: true }).dblclick()
     assert.equal(await mark.evaluate((element) => element.getAnimations().length), 0)
     const touch = await browser.newPage({
       viewport: { width: 375, height: 667 },
@@ -502,7 +498,7 @@ test("Logo clicks choose Home, animation, or examples and retain landing paralla
     await touch
       .locator(".hero-mark")
       .evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)))
-    const touchLogo = touch.getByRole("link", { name: "PDF Composer home", exact: true })
+    const touchLogo = touch.getByRole("link", { name: "Toji home", exact: true })
     const touchStarted = await touch.evaluate(() => performance.timeOrigin)
     await touchLogo.tap()
     await touch.waitForFunction(() => document.querySelector(".hero-mark")?.getAnimations()[0]?.playState === "running")
@@ -527,7 +523,7 @@ test("Logo clicks choose Home, animation, or examples and retain landing paralla
       [page, 6],
     ]) {
       await target.reload()
-      const trigger = target.getByRole("link", { name: "PDF Composer home", exact: true })
+      const trigger = target.getByRole("link", { name: "Toji home", exact: true })
       for (let click = 0; click < clicks; click++) await trigger[target === touch ? "tap" : "click"]()
       const examples = target.getByRole("dialog", { name: "Explore the app", exact: true })
       await examples.waitFor()
@@ -544,8 +540,8 @@ test("Logo clicks choose Home, animation, or examples and retain landing paralla
     }
     await page.goto(server.resolvedUrls.local[0] + "?demo=single")
     await page.locator(".input-current").waitFor({ state: "attached" })
-    assert.equal(await page.getByRole("link", { name: "PDF Composer home" }).count(), 1)
-    const home = page.getByRole("link", { name: "PDF Composer home", exact: true })
+    assert.equal(await page.getByRole("link", { name: "Toji home" }).count(), 1)
+    const home = page.getByRole("link", { name: "Toji home", exact: true })
     const workspaceStarted = await page.evaluate(() => performance.timeOrigin)
     await page.emulateMedia({ reducedMotion: "no-preference" })
     await home.dblclick()

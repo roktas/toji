@@ -77,6 +77,33 @@
         grid-row: 1;
         justify-self: end;
       }
+      &:has(> .installation-tip) {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        & > .header-actions {
+          grid-column: 3;
+        }
+        @container app-header (inline-size <= 50rem) {
+          & .header-note {
+            display: none;
+          }
+        }
+        @container app-header (18.5rem < inline-size <= 32rem) {
+          grid-template-columns: auto minmax(0, 1fr) auto;
+        }
+        @container app-header (inline-size <= 18.5rem) {
+          grid-template-columns: auto minmax(0, 1fr);
+          & > .header-actions {
+            grid-column: 2;
+          }
+          & > .installation-tip {
+            grid-column: 1 / -1;
+            grid-row: 2;
+          }
+        }
+      }
+      &[data-feedback] > .installation-tip {
+        visibility: hidden;
+      }
     }
     .masthead {
       container: app-header / inline-size;
@@ -96,6 +123,36 @@
       & > .help-button svg {
         inline-size: 1.625rem;
         block-size: 1.625rem;
+      }
+    }
+    .installation-tip {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: center;
+      max-inline-size: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.25em;
+      & > button {
+        color: var(--muted);
+      }
+      & > .guidance-label {
+        padding-inline: 0.25em;
+        color: var(--secondary);
+        & > span {
+          min-inline-size: 0;
+          white-space: normal;
+        }
+        @container app-header (18.5rem < inline-size <= 21.5rem) {
+          & > span {
+            display: none;
+          }
+        }
+      }
+      & > .guidance {
+        position-anchor: --header;
+        position-area: block-end span-all;
+        justify-self: center;
       }
     }
     .brand {

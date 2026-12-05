@@ -71,7 +71,7 @@
   >
   <section class="about" aria-labelledby={`${key}-about-title`}>
     <div class="dialog-heading">
-      <h3 id={`${key}-about-title`}>PDF Composer</h3>
+      <h3 id={`${key}-about-title`}>Toji</h3>
       <a
         class="icon-button"
         href="https://github.com/roktas/toji"
