@@ -1,0 +1,37 @@
+{
+  "name": "toji-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "measure": "node test/viewport.js",
+    "measure:simulator": "node test/simulator.js",
+    "test:viewport": "node test/run.ts full viewport",
+    "dev": "vite --host 127.0.0.1",
+    "format": "npm --prefix .. run format --",
+    "format:check": "npm --prefix .. run format:check --",
+    "lint": "npm --prefix .. run lint --",
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && node_modules/@typescript/native/bin/tsc --project tsconfig.worker.json && node_modules/@typescript/native/bin/tsc --project tsconfig.node.json",
+    "test": "node --test test/*.test.ts",
+    "test:browser": "node test/run.ts",
+    "build": "npm run check && vite build",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "pdfjs-dist": "6.5.438",
+    "svelte": "5.60.2"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@types/node": "26.6.12",
+    "@typescript/native": "npm:typescript@7.0.2",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "playwright": "1.66.0",
+    "svelte-check": "4.7.9",
+    "typescript": "6.0.3",
+    "vite": "8.4.2"
+  },
+  "engines": {
+    "node": ">=26.0.0"
+  }
+}
